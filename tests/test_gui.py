@@ -10,6 +10,7 @@ import tempfile
 import time
 import tkinter as tk
 import unittest
+import uuid
 from ctypes import wintypes
 from pathlib import Path
 
@@ -48,7 +49,11 @@ class Window(unittest.TestCase):
         self.config = self.dir / "config" / "config.json"
         self.root = tk.Tk()
         self.root.withdraw()
-        self.app = sendtodiscord.App(self.root, encode.Tools(media.FFMPEG, media.FFPROBE), self.config)
+        # A title of its own: an installed SendToDiscord left open must never receive the test files.
+        self.title = f"SendToDiscord test {uuid.uuid4()}"
+        self.app = sendtodiscord.App(
+            self.root, encode.Tools(media.FFMPEG, media.FFPROBE), self.config, title=self.title
+        )
         self.root.update()
 
     def tearDown(self):
@@ -84,17 +89,17 @@ class Window(unittest.TestCase):
 
     def test_a_second_launch_forwards_its_files(self):
         clip = media.make_clip(self.dir / "forwarded.mp4")
-        self.assertTrue(win32.forward_files(sendtodiscord.WINDOW_TITLE, [str(clip)]))
+        self.assertTrue(win32.forward_files(self.title, [str(clip)]))
         self.pump_until(lambda: self.statuses() and self.statuses()[0].startswith("OK"))
 
     def test_forwarding_fails_when_no_window_takes_the_files(self):
         # Another top-level window with the same title (a message box, an Explorer folder named SendToDiscord) must
         # not swallow them: the second launch then opens its own window instead of losing the files.
         decoy = tk.Toplevel(self.root)
-        decoy.title(sendtodiscord.WINDOW_TITLE)
+        decoy.title(self.title)
         decoy.withdraw()
         self.receiver_off()
-        self.assertFalse(win32.forward_files(sendtodiscord.WINDOW_TITLE, [str(self.dir / "x.mp4")]))
+        self.assertFalse(win32.forward_files(self.title, [str(self.dir / "x.mp4")]))
         decoy.destroy()
 
     def receiver_off(self):
@@ -128,8 +133,8 @@ class Window(unittest.TestCase):
 
     def test_a_second_launch_hands_over_and_ends(self):
         clip = media.make_clip(self.dir / "second launch.mp4")
-        sendtodiscord.hand_over([], wait=0)  # this process is the first instance, as the open window's would be
-        self.assertTrue(sendtodiscord.hand_over([str(clip)], wait=2), "a second launch finds the open window")
+        sendtodiscord.hand_over([], wait=0, name=self.title)  # this process is the first instance, as the window's
+        self.assertTrue(sendtodiscord.hand_over([str(clip)], wait=2, name=self.title), "a second launch finds it")
         self.pump_until(lambda: self.statuses() and self.statuses()[0].startswith("OK"))
 
     def test_unreadable_file_says_why(self):
@@ -160,6 +165,36 @@ class Window(unittest.TestCase):
             sendtodiscord.reveal_command(Path(r"C:\v\a,b_discord.mp4")),
             f'"{explorer}" /select,"C:\\v\\a,b_discord.mp4"',
         )
+
+    def test_cancel_a_waiting_video(self):
+        big = media.make_clip(self.dir / "long.mp4", 20, media.NOISY, "16M")
+        waiting = media.make_clip(self.dir / "waiting.mp4")
+        after = media.make_clip(self.dir / "after.mp4")
+        self.app.add([str(big), str(waiting), str(after)])
+        self.assertTrue(self.app.rows[1].cancel_button.winfo_manager(), "a waiting video can be cancelled")
+        self.app.rows[1].cancel_button.invoke()
+        self.assertEqual(self.statuses()[1], "Cancelled")
+        self.assertFalse(self.app.rows[1].cancel_button.winfo_manager())
+        self.app.rows[0].cancel_button.invoke()  # the long one too, so the test does not wait for it
+        self.pump_until(lambda: not self.app.busy)
+        self.assertFalse((self.dir / "waiting_discord.mp4").exists())
+        self.assertTrue(self.statuses()[2].startswith("OK"), "the video after it is still compressed")
+
+    def test_cancel_the_video_being_encoded(self):
+        big = media.make_clip(self.dir / "long.mp4", 20, media.NOISY, "16M")
+        older = self.dir / "long_discord.mp4"
+        older.write_bytes(b"an earlier result")
+        nxt = media.make_clip(self.dir / "next.mp4")
+        self.app.add([str(big), str(nxt)])
+        self.pump_until(lambda: self.statuses()[0].startswith("Encoding"))
+        self.assertTrue(self.app.rows[0].cancel_button.winfo_manager(), "Cancel sits beside the progress bar")
+        self.app.rows[0].cancel_button.invoke()
+        self.pump_until(lambda: not self.app.busy)
+        self.assertEqual(self.statuses()[0], "Cancelled")
+        self.assertEqual(older.read_bytes(), b"an earlier result")
+        self.assertEqual(list(self.dir.glob("*.part")), [])
+        self.assertTrue(self.statuses()[1].startswith("OK"), "the next video starts")
+        self.assertFalse(any(row.cancel_button.winfo_manager() for row in self.app.rows), "no Cancel on finished rows")
 
     def test_closing_during_an_encode_stops_it_cleanly(self):
         big = media.make_clip(self.dir / "long.mp4", 20, media.NOISY, "16M")

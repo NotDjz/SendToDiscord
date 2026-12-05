@@ -64,8 +64,8 @@ def resource(name: str) -> Path:
 
 
 class Row:
-    """One file in the queue, on two lines: its name, then what is happening to it. The progress bar while it runs,
-    then Show in folder once it is done, sit on the right."""
+    """One file in the queue, on two lines: its name, then what is happening to it. On the right: Cancel until it is
+    done (beside the progress bar while it encodes), then Show in folder."""
 
     def __init__(self, parent: ttk.Frame, path: Path, px=round):
         self.path = path
@@ -76,13 +76,18 @@ class Row:
         self.status = ttk.Label(frame, text="Waiting", style="Dim.TLabel")
         self.bar = ttk.Progressbar(frame, length=px(160), maximum=100)
         self.reveal = ttk.Button(frame, text="Show in folder", command=self._reveal)
+        self.cancel = threading.Event()  # set by Cancel or by closing the window; read by the worker and encode()
+        self.cancel_button = ttk.Button(frame, text="Cancel", command=self._cancel)
         self.name.grid(row=0, column=0, sticky="w")
         self.status.grid(row=1, column=0, sticky="w", pady=(px(2), 0))
         frame.pack(fill="x")
         self.gap = px(16)
+        self.cancel_button.grid(row=0, column=2, rowspan=2, padx=(px(8), 0))
         ttk.Separator(parent).pack(fill="x")
 
     def running(self, stage: int, fraction: float) -> None:
+        if self.cancel.is_set():  # progress reported before FFmpeg stopped
+            return
         percent = round((stage - 1 + fraction) * 50)
         self.status.configure(text=f"Encoding · {percent}% · pass {stage} of 2", style="TLabel")
         self.bar.configure(value=percent)
@@ -90,6 +95,7 @@ class Row:
 
     def finished(self, result: encode.Result) -> None:
         self.bar.grid_remove()
+        self.cancel_button.grid_remove()
         if result.status == "ok":
             self.output = result.output
             text = f"OK · {result.size / 2**20:.1f} MB"
@@ -106,17 +112,22 @@ class Row:
         else:
             self.status.configure(text=f"Failed: {elide(result.message, 80)}", style="Error.TLabel")
 
+    def _cancel(self) -> None:
+        self.cancel.set()
+        self.bar.grid_remove()
+        self.cancel_button.grid_remove()
+        self.status.configure(text="Cancelled", style="Dim.TLabel")
+
     def _reveal(self) -> None:
         subprocess.Popen(reveal_command(self.output))
 
 
 class App:
-    def __init__(self, root: tk.Tk, tools: encode.Tools | None, config: Path, files=()):
+    def __init__(self, root: tk.Tk, tools: encode.Tools | None, config: Path, files=(), title: str = WINDOW_TITLE):
         self.root, self.tools, self.config = root, tools, config
         self.rows: list[Row] = []
         self.events: queue.Queue = queue.Queue()  # to the Tk thread, from the worker and from dropped files
         self.jobs: queue.Queue = queue.Queue()  # to the worker
-        self.cancel = threading.Event()
         self.closed = False
         self.pending = 0  # queued or encoding, until the result is shown
         self.target = tk.IntVar(value=load_target(config))
@@ -124,7 +135,7 @@ class App:
         self.target.trace_add("write", lambda *_: self._set_target())
         # sv-ttk sizes its fonts in pixels, and so is every size below: all of them follow the screen DPI.
         self.scale = root.winfo_fpixels("1i") / 96
-        root.title(WINDOW_TITLE)
+        root.title(title)  # also how a second launch finds this window
         root.geometry(f"{self.px(680)}x{self.px(520)}")
         root.minsize(self.px(560), self.px(420))
         self._build()
@@ -271,7 +282,10 @@ class App:
                 self.events.put(("progress", row, stage, fraction))
 
             try:
-                result = encode.encode(path, self._target_mb, self.tools, progress, self.cancel)
+                if row.cancel.is_set():  # cancelled while it waited: not started
+                    result = encode.Result("cancelled", "Cancelled")
+                else:
+                    result = encode.encode(path, self._target_mb, self.tools, progress, row.cancel)
             except OSError as e:  # e.g. the folder is read-only: this file fails, the queue goes on
                 result = encode.Result("failed", e.strerror or str(e))
             except Exception as e:  # a bug must not leave the rest of the queue waiting forever
@@ -310,7 +324,8 @@ class App:
             return
         self.closed = True
         self.root.after_cancel(self._next_poll)
-        self.cancel.set()
+        for row in self.rows:
+            row.cancel.set()
         while not self.jobs.empty():
             self.jobs.get()
         self.jobs.put(None)
@@ -319,13 +334,13 @@ class App:
         self.root.destroy()
 
 
-def hand_over(files: list[str], wait: float = 5.0) -> bool:
+def hand_over(files: list[str], wait: float = 5.0, name: str = APP) -> bool:
     """True if SendToDiscord is already running and its window took the files: this launch has nothing left to do.
     The other window may still be starting, so it gets `wait` seconds to appear."""
-    if win32.single_instance(f"Local\\{APP}"):
+    if win32.single_instance(f"Local\\{name}"):
         return False
     deadline = time.monotonic() + wait
-    while not win32.forward_files(WINDOW_TITLE, files):
+    while not win32.forward_files(name, files):  # the window title is the app name
         if time.monotonic() > deadline:
             return False
         time.sleep(0.1)
