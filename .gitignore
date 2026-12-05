@@ -1,0 +1,10 @@
+# Build output: the MSI and the downloaded FFmpeg
+dist/
+build/
+
+# Test output
+.work/
+
+# Local agent notes, never committed
+.claude/
+CLAUDE.md

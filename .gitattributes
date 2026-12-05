@@ -1,0 +1,9 @@
+# LF everywhere, CRLF where cmd.exe needs it: a .bat saved with LF breaks on REM lines and labels.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.ico binary
+*.bmp binary
+*.msi binary
+*.exe binary
