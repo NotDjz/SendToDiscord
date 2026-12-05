@@ -282,15 +282,24 @@ class App:
         self.root.destroy()
 
 
+def hand_over(files: list[str], wait: float = 5.0) -> bool:
+    """True if SendToDiscord is already running and its window took the files: this launch has nothing left to do.
+    The other window may still be starting, so it gets `wait` seconds to appear."""
+    if win32.single_instance(f"Local\\{APP}"):
+        return False
+    deadline = time.monotonic() + wait
+    while not win32.forward_files(WINDOW_TITLE, files):
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.1)
+    return True
+
+
 def main() -> None:
     files = sys.argv[1:]
     win32.enable_dpi_awareness()
-    if not win32.single_instance(f"Local\\{APP}"):
-        # The open window takes the files. It may still be starting: give it a few seconds to appear.
-        for _ in range(50):
-            if win32.forward_files(WINDOW_TITLE, files):
-                return
-            time.sleep(0.1)
+    if hand_over(files):
+        return
     root = tk.Tk()
     root.iconbitmap(default=str(resource("sendtodiscord.ico")))
     app = App(root, encode.locate_tools(), CONFIG, files)

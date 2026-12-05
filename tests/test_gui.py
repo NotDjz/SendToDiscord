@@ -85,6 +85,12 @@ class Window(unittest.TestCase):
         self.assertTrue(win32.forward_files(sendtodiscord.WINDOW_TITLE, [str(clip)]))
         self.pump_until(lambda: self.statuses() and self.statuses()[0].startswith("OK"))
 
+    def test_a_second_launch_hands_over_and_ends(self):
+        clip = media.make_clip(self.dir / "second launch.mp4")
+        sendtodiscord.hand_over([], wait=0)  # this process is the first instance, as the open window's would be
+        self.assertTrue(sendtodiscord.hand_over([str(clip)], wait=2), "a second launch finds the open window")
+        self.pump_until(lambda: self.statuses() and self.statuses()[0].startswith("OK"))
+
     def test_unreadable_file_says_why(self):
         junk = self.dir / "notes.txt"
         junk.write_text("not a video", encoding="utf-8")
