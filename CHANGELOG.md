@@ -16,3 +16,8 @@ All notable changes to this project are documented here. Versions follow [Semant
 - A file name containing `&` or `)` stopped the script, and the part of the name after `&` ran as a command.
 - When FFmpeg failed, an older `_discord.mp4` was reported as a success. The script now prints `FAILED`.
 - Two videos sent at the same time no longer overwrite each other's encoding log.
+- An `ffmpeg.exe` placed in the folder of a video no longer runs instead of the real one.
+- A file whose duration cannot be read (a raw stream) is skipped instead of stopping the script.
+- A failed encode no longer leaves a half-written `_discord.mp4`, and no longer replaces an older one.
+- The script works when the Windows user name contains `!`.
+- Changing `AUDIO_KBPS` at the top of the script now takes effect.
