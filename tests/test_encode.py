@@ -63,6 +63,12 @@ class Plan(unittest.TestCase):
         p = encode.plan(200000, 19)  # 33 min
         self.assertEqual((p.video_kbps, p.audio_kbps, p.max_height, p.too_long), (150, 64, 360, True))
 
+    def test_floor_boundary(self):
+        exactly = encode.plan(61500, 19)  # 246 kbps total: the video gets exactly the 150 floor
+        self.assertEqual((exactly.video_kbps, exactly.too_long), (150, False))
+        below = encode.plan(61700, 19)  # 245 total: 149, raised to 150 and flagged
+        self.assertEqual((below.video_kbps, below.too_long), (150, True))
+
     def test_zero_duration_counts_as_one_centisecond(self):
         self.assertEqual(encode.plan(0, 19).video_kbps, 19 * 8388 * 95 - 96)
 
@@ -90,6 +96,26 @@ class ParseProgress(unittest.TestCase):
         ):
             with self.subTest(line=line):
                 self.assertIsNone(encode.parse_progress(line))
+
+
+class FailureReason(unittest.TestCase):
+    def test_first_error_without_ffmpegs_prefix(self):
+        log = "\n".join(
+            [
+                "[out#0/null @ 000001b128e5ec00] Output file does not contain any stream",
+                "Error opening output file NUL.",
+                "Error opening output files: Invalid argument",
+                "",
+            ]
+        )
+        self.assertEqual(encode.failure_reason(log, 1), "Output file does not contain any stream")
+
+    def test_plain_first_line(self):
+        log = "\n".join(["", "  No space left on device", "more", ""])
+        self.assertEqual(encode.failure_reason(log, 1), "No space left on device")
+
+    def test_empty_log(self):
+        self.assertEqual(encode.failure_reason("", 3), "FFmpeg stopped with code 3")
 
 
 class FindTool(unittest.TestCase):

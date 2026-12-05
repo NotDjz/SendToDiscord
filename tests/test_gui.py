@@ -68,6 +68,7 @@ class Window(unittest.TestCase):
 
     def test_empty_window_teaches_what_to_do(self):
         self.assertEqual(self.app.rows, [])
+        self.assertFalse(self.app.busy)
         self.assertIn("Drop videos here", self.app.hint.cget("text"))
         self.assertIn("created by logblast", self.app.credits.cget("text").lower())
 
@@ -95,7 +96,7 @@ class Window(unittest.TestCase):
         junk = self.dir / "notes.txt"
         junk.write_text("not a video", encoding="utf-8")
         self.app.add([str(junk)])
-        self.pump_until(lambda: self.statuses() == ["Skipped: cannot read the duration"])
+        self.pump_until(lambda: self.statuses() == ["Skipped: not a video, or FFmpeg cannot read it"])
         self.assertFalse(self.app.rows[0].reveal.winfo_manager(), "nothing to show")
 
     def test_size_limit_is_remembered(self):
@@ -121,6 +122,7 @@ class Window(unittest.TestCase):
         big = media.make_clip(self.dir / "long.mp4", 20, media.NOISY, "16M")
         self.app.add([str(big)])
         self.pump_until(lambda: self.statuses()[0].startswith("Encoding"))
+        self.assertTrue(self.app.busy, "closing now would lose work: the close button asks first")
         self.app.close()
         self.assertFalse((self.dir / "long_discord.mp4").exists())
         self.assertEqual(list(self.dir.glob("*.part")), [])

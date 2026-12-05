@@ -23,6 +23,7 @@ TIERS = ((4000, 1080, 60), (2000, 1080, 30), (1000, 720, 30), (500, 480, 30))
 LOWEST = (360, 24)
 
 _DURATION = re.compile(r"(\d+)(?:\.(\d*))?")
+_COMPONENT = re.compile(r"^\[[^\]]*\] ")
 
 
 @dataclass(frozen=True)
@@ -68,6 +69,15 @@ def parse_progress(line: str) -> int | None:
     """Microseconds encoded so far, from one line of FFmpeg's -progress output; None for any other line."""
     key, _, value = line.strip().partition("=")
     return int(value) if key == "out_time_us" and value.isdigit() else None
+
+
+def failure_reason(log: str, code: int) -> str:
+    """The cause FFmpeg gave, from its error log: the first line, where it names the problem (the lines after it
+    only report the consequences), without its "[component @ address]" prefix."""
+    for line in log.splitlines():
+        if line := _COMPONENT.sub("", line).strip():
+            return line
+    return f"FFmpeg stopped with code {code}"
 
 
 def find_tool(name: str, app_dir: Path, path_env: str) -> Path | None:
@@ -137,7 +147,7 @@ def encode(
     cancel = cancel or threading.Event()
     duration_cs = probe_duration(src, tools)
     if duration_cs is None:
-        return Result("skipped", "Cannot read the duration")
+        return Result("skipped", "Not a video, or FFmpeg cannot read it")
     p = plan(duration_cs, target_mb)
     out = output_path(src)
     part = out.with_name(out.name + ".part")
@@ -187,6 +197,5 @@ def _run_pass(ffmpeg, src, args, stage, duration_cs, work, on_progress, cancel) 
                 proc.wait()
             proc.stdout.close()
     if proc.returncode:
-        lines = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()
-        return "failed", lines[-1] if lines else f"FFmpeg stopped with code {proc.returncode}"
+        return "failed", failure_reason(log.read_text(encoding="utf-8", errors="replace"), proc.returncode)
     return "ok", ""

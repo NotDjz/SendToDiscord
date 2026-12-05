@@ -44,7 +44,8 @@ class Encode(unittest.TestCase):
         self.assertEqual(sorted(media.probe(out, "stream=codec_type")), ["audio", "video"])
         # Progress: both passes, never backwards, ending near the full length.
         self.assertEqual({s for s, _ in stages}, {1, 2})
-        self.assertEqual(stages, sorted(stages))
+        self.assertEqual(stages, sorted(set(stages)), "strictly increasing, no repeats")
+        self.assertTrue(any(0.05 < f < 0.9 for s, f in stages if s == 1), "intermediate steps, not a jump to the end")
         self.assertGreater(stages[-1][1], 0.9)
         self.assert_clean()
 
@@ -70,7 +71,7 @@ class Encode(unittest.TestCase):
             str(raw),
         )
         result = self.run_encode(raw)
-        self.assertEqual((result.status, result.message), ("skipped", "Cannot read the duration"))
+        self.assertEqual((result.status, result.message), ("skipped", "Not a video, or FFmpeg cannot read it"))
         self.assertFalse((self.dir / "raw_discord.mp4").exists())
 
     def test_failure_leaves_the_older_output_alone(self):
@@ -89,8 +90,7 @@ class Encode(unittest.TestCase):
         older = self.dir / "voice_discord.mp4"
         older.write_bytes(b"an earlier good result")
         result = self.run_encode(voice)
-        self.assertEqual(result.status, "failed")
-        self.assertTrue(result.message)
+        self.assertEqual((result.status, result.message), ("failed", "Output file does not contain any stream"))
         self.assertEqual(older.read_bytes(), b"an earlier good result")
         self.assert_clean()
 

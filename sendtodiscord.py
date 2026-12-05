@@ -10,7 +10,8 @@ import threading
 import time
 import tkinter as tk
 from pathlib import Path
-from tkinter import filedialog, ttk
+from tkinter import filedialog, messagebox, ttk
+from tkinter import font as tkfont
 
 import sv_ttk
 
@@ -26,8 +27,8 @@ DEFAULT_TARGET = 19
 VIDEO_TYPES = "*.mp4 *.mkv *.mov *.avi *.webm *.m4v *.wmv *.flv *.ts *.mts *.m2ts *.3gp *.gif"
 # Status colours per theme, on sv-ttk's own background: each passes 4.5:1.
 COLORS = {
-    "dark": {"dim": "#a0a0a0", "ok": "#6ccb5f", "warn": "#fce100", "error": "#ff99a4", "accent": "#63b3ed"},
-    "light": {"dim": "#5c5c5c", "ok": "#0f7b0f", "warn": "#9d5d00", "error": "#c42b1c", "accent": "#0f6cbd"},
+    "dark": {"dim": "#a0a0a0", "ok": "#6ccb5f", "warn": "#f5b041", "error": "#ff99a4", "accent": "#57c8ff"},
+    "light": {"dim": "#5c5c5c", "ok": "#0f7b0f", "warn": "#9d5d00", "error": "#c42b1c", "accent": "#005fb8"},
 }
 
 
@@ -63,14 +64,15 @@ class Row:
     """One file in the queue, on two lines: its name, then what is happening to it. The progress bar while it runs,
     then Show in folder once it is done, sit on the right."""
 
-    def __init__(self, parent: ttk.Frame, path: Path):
+    def __init__(self, parent: ttk.Frame, path: Path, bar_length: int = 160):
         self.path = path
+        self.active = False
         self.output: Path | None = None
         frame = ttk.Frame(parent, padding=(0, 8))
         frame.columnconfigure(0, weight=1)
         self.name = ttk.Label(frame, text=elide(path.name, 64))
         self.status = ttk.Label(frame, text="Waiting", style="Dim.TLabel")
-        self.bar = ttk.Progressbar(frame, length=160, maximum=100)
+        self.bar = ttk.Progressbar(frame, length=bar_length, maximum=100)
         self.reveal = ttk.Button(frame, text="Show in folder", command=self._reveal)
         self.name.grid(row=0, column=0, sticky="w")
         self.status.grid(row=1, column=0, sticky="w", pady=(2, 0))
@@ -78,12 +80,14 @@ class Row:
         ttk.Separator(parent).pack(fill="x")
 
     def running(self, stage: int, fraction: float) -> None:
+        self.active = True
         percent = round((stage - 1 + fraction) * 50)
         self.status.configure(text=f"Encoding · {percent}% · pass {stage} of 2", style="TLabel")
         self.bar.configure(value=percent)
         self.bar.grid(row=0, column=1, rowspan=2, padx=(16, 0))
 
     def finished(self, result: encode.Result) -> None:
+        self.active = False
         self.bar.grid_remove()
         if result.status == "ok":
             self.output = result.output
@@ -116,9 +120,11 @@ class App:
         self.target = tk.IntVar(value=load_target(config))
         self._target_mb = self.target.get()  # read by the worker: Tk variables belong to the Tk thread
         self.target.trace_add("write", lambda *_: self._set_target())
+        # sv-ttk sizes its fonts in pixels, and so is every size below: all of them follow the screen DPI.
+        self.scale = root.winfo_fpixels("1i") / 96
         root.title(WINDOW_TITLE)
-        root.geometry("680x520")
-        root.minsize(560, 420)
+        root.geometry(f"{self.px(680)}x{self.px(520)}")
+        root.minsize(self.px(560), self.px(420))
         self._build()
         self.hwnd = win32.window_handle(root)
         win32.title_bar(self.hwnd, self.dark)
@@ -128,21 +134,28 @@ class App:
         self._poll()
         self.add(files)
 
+    def px(self, n: float) -> int:
+        return round(n * self.scale)
+
     # ─── Layout ───────────────────────────────────────────────────────────────────────────────────────────────
 
     def _build(self) -> None:
         theme = win32.system_theme()
         sv_ttk.set_theme(theme, root=self.root)
         self.dark = theme == "dark"
+        for name in tkfont.names(self.root):
+            font = tkfont.nametofont(name, root=self.root)
+            if name.startswith("SunValley") and font.cget("size") < 0:  # negative: a size in pixels
+                font.configure(size=self.px(font.cget("size")))
         colors = COLORS[theme]
         style = ttk.Style()
         for name, key in (("Dim", "dim"), ("Ok", "ok"), ("Warn", "warn"), ("Error", "error")):
             style.configure(f"{name}.TLabel", foreground=colors[key])
-        style.configure("Hint.TLabel", font=("Segoe UI Variable Display", 15, "bold"))
+        style.configure("Hint.TLabel", font="SunValleySubtitleFont")
         self.bg = style.lookup("TFrame", "background") or self.root.cget("background")
         self.colors = colors
 
-        outer = ttk.Frame(self.root, padding=(20, 16, 20, 12))
+        outer = ttk.Frame(self.root, padding=(self.px(20), self.px(16), self.px(20), self.px(12)))
         outer.pack(fill="both", expand=True)
         outer.columnconfigure(0, weight=1)
         outer.rowconfigure(1, weight=1)  # the drop zone fills the window until the first file
@@ -151,13 +164,13 @@ class App:
         limits.grid(row=0, column=0, sticky="w")
         ttk.Label(limits, text="Size limit").pack(side="left", padx=(0, 12))
         for target_mb, label in LIMITS:
-            ttk.Radiobutton(limits, text=label, value=target_mb, variable=self.target, style="Toggle.TButton").pack(
-                side="left", padx=(0, 6)
+            ttk.Radiobutton(limits, text=label, value=target_mb, variable=self.target).pack(
+                side="left", padx=(0, self.px(14))
             )
 
         self.outer = outer
-        self.zone = tk.Canvas(outer, height=170, highlightthickness=0, bg=self.bg)
-        self.zone.grid(row=1, column=0, sticky="nsew", pady=(14, 14))
+        self.zone = tk.Canvas(outer, height=self.px(170), highlightthickness=0, bg=self.bg)
+        self.zone.grid(row=1, column=0, sticky="nsew", pady=self.px(14))
         self.hint = ttk.Label(self.zone, text="Drop videos here", style="Hint.TLabel")
         self.sub = ttk.Label(
             self.zone, text="Each one is re-encoded beside the original as name_discord.mp4", style="Dim.TLabel"
@@ -196,15 +209,21 @@ class App:
         z, c = self.zone, self.colors
         z.delete("all")
         z.create_rectangle(1, 1, width - 2, height - 2, outline=c["dim"], dash=(4, 4))
-        cx, top = width // 2, max((height - 140) // 2, 0)  # the 140 px block, centred
-        cy = top + 16
-        z.create_polygon(cx - 9, cy - 13, cx - 9, cy + 13, cx + 13, cy, fill=c["accent"])
+        # The block, stacked from the widgets' own heights so that it holds at any DPI, then centred.
+        u = self.scale
+        glyph, gap = self.px(32), self.px(8)
+        heights = [self.hint.winfo_reqheight(), self.sub.winfo_reqheight(), self.browse.winfo_reqheight()]
+        block = glyph + gap + sum(heights) + self.px(12)
+        cx, y = width // 2, max((height - block) // 2, 0)
+        cy = y + glyph / 2
+        z.create_polygon(cx - 9 * u, cy - 13 * u, cx - 9 * u, cy + 13 * u, cx + 13 * u, cy, fill=c["accent"])
         for side in (-1, 1):
-            x0, x1 = cx + side * 30, cx + side * 22
-            z.create_line(x0, cy - 9, x1, cy, x0, cy + 9, fill=c["accent"], width=3, capstyle="round")
-        z.create_window(cx, top + 60, window=self.hint)
-        z.create_window(cx, top + 86, window=self.sub)
-        z.create_window(cx, top + 118, window=self.browse)
+            x0, x1 = cx + side * 30 * u, cx + side * 22 * u
+            z.create_line(x0, cy - 9 * u, x1, cy, x0, cy + 9 * u, fill=c["accent"], width=self.px(3), capstyle="round")
+        y += glyph + gap
+        for widget, h, after in zip((self.hint, self.sub, self.browse), heights, (0, self.px(12), 0)):
+            z.create_window(cx, y + h / 2, window=widget)
+            y += h + after
 
     def _fit_list(self) -> None:
         """Scroll region to the rows; the scrollbar only when they overflow."""
@@ -223,7 +242,7 @@ class App:
             self.outer.rowconfigure(2, weight=1)
             self.queue_area.grid(row=2, column=0, sticky="nsew")
         for p in paths:
-            row = Row(self.list, Path(p))
+            row = Row(self.list, Path(p), self.px(160))
             self.rows.append(row)
             if self.tools is None:
                 row.finished(encode.Result("failed", "FFmpeg was not found beside the app or on PATH"))
@@ -267,6 +286,18 @@ class App:
                 args[0].finished(args[1])
         self._next_poll = self.root.after(100, self._poll)
 
+    @property
+    def busy(self) -> bool:
+        return any(row.active for row in self.rows) or not self.jobs.empty()
+
+    def request_close(self) -> None:
+        """The window's close button: an encode can take minutes, so ask before throwing it away."""
+        if self.busy and not messagebox.askokcancel(
+            WINDOW_TITLE, "Encoding is not finished. Stop it and close?", icon="warning", parent=self.root
+        ):
+            return
+        self.close()
+
     def close(self) -> None:
         """Stop the encode in progress (its .part is removed), drop what is still queued, then close."""
         if self.closed:
@@ -303,7 +334,7 @@ def main() -> None:
     root = tk.Tk()
     root.iconbitmap(default=str(resource("sendtodiscord.ico")))
     app = App(root, encode.locate_tools(), CONFIG, files)
-    root.protocol("WM_DELETE_WINDOW", app.close)
+    root.protocol("WM_DELETE_WINDOW", app.request_close)
     root.mainloop()
 
 
