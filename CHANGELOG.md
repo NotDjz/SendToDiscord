@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [2.0.0] - 2026-12-05
+
+### Added
+- A window: drop videos anywhere on it, or click Browse. Each video gets a row with its progress, then its new size and a Show in folder button, or the reason it was skipped or failed.
+- A size limit to choose: 20 MB (Free), 50 MB (Nitro Basic) or 500 MB (Nitro). Your choice is remembered.
+- A Start menu entry.
+- Videos sent while the window is open join its queue, instead of starting a second encode at the same time.
+
+### Changed
+- SendToDiscord is now an app, `SendToDiscord.exe`, which replaces `SendToDiscord.bat`. Send to opens the app with the selected videos. Installing this version over 1.0.0 replaces it.
+- The release attaches `SendToDiscord.exe` instead of the script, for use without the installer.
+
+### Fixed
+- Videos whose names contain `!`, or `&` without a space, are now compressed. Before, they were skipped.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added
