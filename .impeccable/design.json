@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T00:00:00Z",
+  "title": "Design System: SendToDiscord",
+  "extensions": {
+    "platform": "windows-desktop (Python 3.13 + tkinter + sv-ttk). Not web: snippets below are approximations of the Tk widgets for the panel only.",
+    "colorMeta": {
+      "accent-dark": { "role": "primary", "displayName": "Sun Valley Sky", "canonical": "#57c8ff", "tonalRamp": ["#000d1c", "#002a44", "#004969", "#086a90", "#2b8db9", "#47b1e4", "#82d5ff", "#ddf2ff"] },
+      "accent-light": { "role": "primary", "displayName": "Sun Valley Cobalt", "canonical": "#005fb8", "tonalRamp": ["#000928", "#00215b", "#003f89", "#015fb8", "#4384d3", "#71a8ed", "#a7ccfc", "#e6effb"] },
+      "surface-dark": { "role": "neutral", "displayName": "Graphite", "canonical": "#1c1c1c", "tonalRamp": ["#111111", "#1c1c1c", "#3a3a3a", "#5c5c5c", "#7a7a7a", "#a0a0a0", "#c8c8c8", "#fafafa"] },
+      "surface-light": { "role": "neutral", "displayName": "Paper", "canonical": "#fafafa", "tonalRamp": ["#111111", "#1c1c1c", "#3a3a3a", "#5c5c5c", "#7a7a7a", "#a0a0a0", "#c8c8c8", "#fafafa"] },
+      "ink-dark": { "role": "neutral", "displayName": "Ink (dark theme)", "canonical": "#fafafa" },
+      "ink-light": { "role": "neutral", "displayName": "Ink (light theme)", "canonical": "#1c1c1c" },
+      "dim-dark": { "role": "neutral", "displayName": "Dim (dark theme)", "canonical": "#a0a0a0" },
+      "dim-light": { "role": "neutral", "displayName": "Dim (light theme)", "canonical": "#5c5c5c" },
+      "ok-dark": { "role": "status", "displayName": "OK Green (dark)", "canonical": "#6ccb5f", "tonalRamp": ["#001100", "#003000", "#105006", "#2c7322", "#47983c", "#63be56", "#97df8d", "#e2f5de"] },
+      "ok-light": { "role": "status", "displayName": "OK Green (light)", "canonical": "#0f7b0f", "tonalRamp": ["#001100", "#003100", "#005300", "#0a760b", "#469742", "#75b970", "#aad8a6", "#e7f2e6"] },
+      "warn-dark": { "role": "status", "displayName": "Amber (dark)", "canonical": "#f5b041", "tonalRamp": ["#180600", "#3c1c00", "#603800", "#855600", "#ad760d", "#d6972e", "#f6be6e", "#fcecd7"] },
+      "warn-light": { "role": "status", "displayName": "Amber (light)", "canonical": "#9d5d00", "tonalRamp": ["#190500", "#3f1900", "#653400", "#8c5100", "#b07330", "#cf9862", "#e8c19c", "#f7ede3"] },
+      "error-dark": { "role": "status", "displayName": "Failure Red (dark)", "canonical": "#ff99a4", "tonalRamp": ["#1b0306", "#42121a", "#672d35", "#8f4951", "#b86670", "#e48590", "#ffafb7", "#ffe8e9"] },
+      "error-light": { "role": "status", "displayName": "Failure Red (light)", "canonical": "#c42b1c", "tonalRamp": ["#240000", "#550000", "#820000", "#b12013", "#d74e3c", "#f57c6a", "#ffafa1", "#ffe9e4"] },
+      "brand-slate": { "role": "brand", "displayName": "Deep Slate (installer and icon only)", "canonical": "#1e212e", "tonalRamp": ["#090b12", "#212431", "#3e414e", "#5d616d", "#7f828d", "#a2a5af", "#c7c9d0", "#eeeef0"] },
+      "brand-sky": { "role": "brand", "displayName": "Installer Sky (installer and icon only)", "canonical": "#63b3ed", "tonalRamp": ["#000c1c", "#002844", "#0e4669", "#296791", "#4489bb", "#5fade6", "#96d1fe", "#e1f1fe"] }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title (SunValleySubtitleFont)", "purpose": "The drop hint \"Drop videos here\" only (Hint.TLabel). Pixel-sized; rescaled by DPI at startup." },
+      "body": { "displayName": "Body (SunValleyBodyFont)", "purpose": "Everything else: radios, file names, status lines, buttons, footer." }
+    },
+    "shadows": [],
+    "motion": [],
+    "dpi": { "base": "96 DPI", "rule": "Every pixel size goes through App.px(n) = round(n * winfo_fpixels('1i') / 96); negative-size SunValley fonts are rescaled once at startup." },
+    "window": { "initial": "680x520", "minimum": "560x420", "padding": "16px 20px 12px 20px" }
+  },
+  "components": [
+    {
+      "name": "Primary Button (Browse)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "sv-ttk Accent.TButton. The single accent action, inside the drop zone.",
+      "html": "<button class=\"ds-btn-primary\">Browse…</button>",
+      "css": ".ds-btn-primary { background: #005fb8; color: #ffffff; font: 400 14px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; padding: 3px 12px 4px; border: 1px solid #005fb8; border-radius: 4px; cursor: pointer; } .ds-btn-primary:hover { background: #1a6fc0; } .ds-btn-primary:active { color: #c1d8ee; } .ds-btn-primary:focus-visible { outline: 2px solid #1c1c1c; outline-offset: 1px; } .ds-btn-primary:disabled { background: #a0a0a0; border-color: #a0a0a0; }"
+    },
+    {
+      "name": "Secondary Button (Show in folder)",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "sv-ttk plain TButton, on a queue row once its encode succeeds.",
+      "html": "<button class=\"ds-btn-secondary\">Show in folder</button>",
+      "css": ".ds-btn-secondary { background: #fdfdfd; color: #1c1c1c; font: 400 14px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; padding: 3px 12px 4px; border: 1px solid #e5e5e5; border-bottom-color: #cccccc; border-radius: 4px; cursor: pointer; } .ds-btn-secondary:hover { background: #f6f6f6; } .ds-btn-secondary:focus-visible { outline: 2px solid #1c1c1c; outline-offset: 1px; }"
+    },
+    {
+      "name": "Size Limit Radios",
+      "kind": "chip",
+      "description": "Label plus three sv-ttk radio buttons in a row; the saved choice persists.",
+      "html": "<div class=\"ds-limits\"><span>Size limit</span><label><input type=\"radio\" name=\"l\" checked> 20 MB · Free</label><label><input type=\"radio\" name=\"l\"> 50 MB · Nitro Basic</label><label><input type=\"radio\" name=\"l\"> 500 MB · Nitro</label></div>",
+      "css": ".ds-limits { display: flex; align-items: center; gap: 14px; font: 400 14px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; color: #1c1c1c; } .ds-limits span { margin-right: -2px; } .ds-limits input { accent-color: #005fb8; } .ds-limits input:focus-visible { outline: 2px solid #1c1c1c; }"
+    },
+    {
+      "name": "Drop Zone",
+      "kind": "custom",
+      "refersTo": "drop-zone",
+      "description": "Signature: dashed Dim outline, accent glyph, Title hint, Dim sub-line, Browse. Fills the window until the first file, then 170px.",
+      "html": "<div class=\"ds-zone\"><svg width=\"60\" height=\"26\" viewBox=\"-30 -13 60 26\"><polygon points=\"-9,-13 -9,13 13,0\" fill=\"#005fb8\"/><polyline points=\"-30,-9 -22,0 -30,9\" fill=\"none\" stroke=\"#005fb8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"30,-9 22,0 30,9\" fill=\"none\" stroke=\"#005fb8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><div class=\"ds-zone-hint\">Drop videos here</div><div class=\"ds-zone-sub\">Each one is re-encoded beside the original as name_discord.mp4</div><button class=\"ds-zone-btn\">Browse…</button></div>",
+      "css": ".ds-zone { height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fafafa; border: 1px dashed #5c5c5c; color: #1c1c1c; } .ds-zone svg { margin-bottom: 11px; } .ds-zone-hint { font: 600 20px 'Segoe UI Variable Display', 'Segoe UI', sans-serif; } .ds-zone-sub { font: 400 14px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; color: #5c5c5c; margin-bottom: 12px; } .ds-zone-btn { background: #005fb8; color: #fff; font: 400 14px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; padding: 3px 12px 4px; border: 0; border-radius: 4px; } .ds-zone-btn:focus-visible { outline: 2px solid #1c1c1c; outline-offset: 1px; }"
+    },
+    {
+      "name": "Queue Row",
+      "kind": "card",
+      "refersTo": "queue-row",
+      "description": "Signature: file name, then a status line coloured by outcome; progress bar or Show in folder on the right; separator below.",
+      "html": "<div class=\"ds-row\"><div><div>Weekend trip - drone footage over the lake (4K).mp4</div><div class=\"ds-ok\">OK · 0.8 MB</div></div><button class=\"ds-row-btn\">Show in folder</button></div><div class=\"ds-row\"><div><div>notes.txt</div><div class=\"ds-warn\">Skipped: not a video, or FFmpeg cannot read it</div></div></div><div class=\"ds-row\"><div><div>ranked match clutch.mkv</div><div>Encoding · 63% · pass 2 of 2</div></div><progress max=\"100\" value=\"63\"></progress></div><div class=\"ds-row\"><div><div>broken.mp4</div><div class=\"ds-error\">Failed: invalid data found when processing input</div></div></div>",
+      "css": ".ds-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid #e5e5e5; font: 400 14px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; color: #1c1c1c; background: #fafafa; } .ds-row > div > div + div { margin-top: 2px; } .ds-ok { color: #0f7b0f; } .ds-warn { color: #9d5d00; } .ds-error { color: #c42b1c; } .ds-row progress { width: 160px; accent-color: #005fb8; } .ds-row-btn { font: inherit; padding: 3px 12px 4px; background: #fdfdfd; border: 1px solid #e5e5e5; border-radius: 4px; } .ds-row-btn:hover { background: #f6f6f6; } .ds-row-btn:focus-visible { outline: 2px solid #1c1c1c; }"
+    },
+    {
+      "name": "Footer Credits",
+      "kind": "nav",
+      "refersTo": "status-dim",
+      "description": "Brand commitment: separator, then Dim credits, always visible.",
+      "html": "<footer class=\"ds-footer\">SendToDiscord · created by logblast</footer>",
+      "css": ".ds-footer { border-top: 1px solid #e5e5e5; padding-top: 8px; font: 400 14px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; color: #5c5c5c; background: #fafafa; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Self-Teaching Drop Target",
+    "overview": "SendToDiscord is a single native Windows tool window, not a settings dialog. Its whole first screen is one dashed drop zone that explains itself (glyph, \"Drop videos here\", one dim line naming the output, one Browse button), and once the first file arrives the zone shrinks to a strip and the queue takes the room. The world is Windows' own: sv-ttk's Sun Valley theme, following the system light or dark setting (including the title bar), Segoe UI Variable through sv-ttk's named fonts, and one accent. Nothing is themed beyond what sv-ttk ships; the app's identity lives in the drawn glyph and in plain, honest status text.\n\nDensity is calm: one size-limit choice, one drop target, rows that say what happened to each file. It refuses the settings-heavy encoder dialog: no bitrate, codec or resolution controls on screen.\n\nAll values in this file are at 96 DPI (100%). The app is per-monitor DPI aware: every pixel size goes through `App.px()` (scale = `winfo_fpixels(\"1i\") / 96`), and sv-ttk's pixel-sized SunValley fonts are rescaled once at startup.",
+    "keyCharacteristics": [
+      "Native Windows 11 look via sv-ttk, light or dark from the system setting; no custom theme.",
+      "One accent, on two things only: the Browse button and the drawn glyph.",
+      "A drop zone that fills the window until the first file, then shrinks to 170px.",
+      "Two-line queue rows: file name, then a coloured status line.",
+      "Credits \"SendToDiscord · created by logblast\" always visible in the footer."
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "The accent marks the single primary action (Browse) and the glyph. A second accent-filled button on the same screen is a defect; secondary actions (\"Show in folder\") use the plain TButton.", "section": "colors" },
+      { "name": "The Per-Theme Pair Rule", "body": "Every app-defined colour exists as a dark and a light value in the `COLORS` dict, chosen against that theme's sv-ttk surface and checked at 4.5:1 or better. Never add a colour for one theme only.", "section": "colors" },
+      { "name": "The Named Font Rule", "body": "Text uses sv-ttk's named fonts (SunValley*Font), never a literal family and size, so the startup DPI rescale reaches it.", "section": "typography" },
+      { "name": "The DPI Rule", "body": "Every pixel value in the app goes through `App.px()`. A literal pixel count passed straight to Tk is a defect.", "section": "layout" }
+    ],
+    "dos": [
+      "**Do** take colours from sv-ttk or the per-theme `COLORS` dict, in both a dark and a light value, each at least 4.5:1 on its surface.",
+      "**Do** route every pixel size through `App.px()` and every font through an sv-ttk named font.",
+      "**Do** keep the accent on the single primary action and the glyph.",
+      "**Do** write status lines as \"Outcome · detail\" with the middle dot separator, in sentence case.",
+      "**Do** keep the credits \"SendToDiscord · created by logblast\" visible in the window footer (brand commitment)."
+    ],
+    "donts": [
+      "**Don't** use Discord's logo, wordmark, \"blurple\" or any Discord brand asset; SendToDiscord is not affiliated with Discord (brand commitment). Discord's name appears only in plain text.",
+      "**Don't** add encoder settings (bitrate, codec, resolution) to the window; the size limit is the only choice.",
+      "**Don't** theme controls beyond sv-ttk or paint panels in a colour different from the window background.",
+      "**Don't** use the installer's slate and sky inside the app window; the window follows the system theme."
+    ]
+  }
+}
