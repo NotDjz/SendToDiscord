@@ -10,6 +10,7 @@ if (-not $Version) {
     $Version = (git describe --tags --abbrev=0) -replace '^v', ''
     while ($Version.Split('.').Count -lt 3) { $Version += '.0' }
 }
+if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "No version ($Version): pass -Version 1.2.3 or tag the commit v1.2.3" }
 
 # Downloads FFmpeg only if build\ffmpeg is missing or does not match its pinned hashes.
 ./scripts/get-ffmpeg.ps1

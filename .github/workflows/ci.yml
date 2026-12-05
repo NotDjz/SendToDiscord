@@ -15,9 +15,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
-  # Only a PR's superseded runs are cancelled: on main, every merge commit keeps its own verdict (release.yml
-  # requires it on the tagged commit).
+  # A push gets a group of its own commit: in a shared group, a newer pending run would cancel an older pending one
+  # even without cancel-in-progress, and that commit would have no verdict for release.yml's gate.
+  group: ci-${{ github.event_name }}-${{ github.event_name == 'push' && github.sha || github.ref }}
+  # Only a PR's superseded runs are cancelled.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
