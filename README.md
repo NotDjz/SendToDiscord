@@ -21,7 +21,7 @@ Download `SendToDiscord-<version>-x64.msi` from the [latest release](https://git
 - **From the window:** open SendToDiscord from the Start menu, then drop videos anywhere on its window, or click **Browse…**.
 - **From Explorer:** select videos, right-click, then **Send to > SendToDiscord**. On Windows 11, Send to is under **Show more options**. If the window is already open, the videos join its queue.
 
-The videos are compressed one after another, each with its progress. When one is done, its row shows the new size and **Show in folder**. A file that cannot be read as a video is skipped, and the row says why.
+The videos are compressed one after another, each with its progress. **Cancel** stops a video, whether it is waiting or being encoded. When one is done, its row shows the new size and **Show in folder**. A file that cannot be read as a video is skipped, and the row says why.
 
 The size limit you pick at the top of the window is remembered.
 

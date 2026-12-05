@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [2.1.0] - 2026-12-05
+
+### Added
+- A Cancel button on each video that is waiting or being encoded. A waiting video is never started. An encode in progress stops, and no partial file is left behind. An older `_discord.mp4` is left as it was.
+
+### Fixed
+- The window tests could hand their test files to an installed SendToDiscord left open while they ran. Each test window now has a title of its own.
+
 ## [2.0.0] - 2026-12-05
 
 ### Added
