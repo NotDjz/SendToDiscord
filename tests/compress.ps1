@@ -1,56 +1,15 @@
 #Requires -Version 7
 # End-to-end test of SendToDiscord.bat, run the way Explorer's Send to runs it: cmd, file paths as arguments.
-# Needs build\ffmpeg (pwsh scripts\get-ffmpeg.ps1). Exits 1 if any check fails.
-#   pwsh tests\compress.ps1                  the repo's script
-#   pwsh tests\compress.ps1 -Bat <path>      another copy (the installed one, from tests\msi\lifecycle.ps1)
-param([string]$Bat = "$PSScriptRoot\..\SendToDiscord.bat")
+# Needs build\ffmpeg (pwsh scripts\get-ffmpeg.ps1). Exits 1 if any check fails: pwsh tests\compress.ps1
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot\lib.ps1"
 
-$Bat = (Resolve-Path $Bat).Path
-$ffdir = [IO.Path]::GetFullPath("$PSScriptRoot\..\build\ffmpeg")
-$ffmpeg = Join-Path $ffdir 'ffmpeg.exe'
-$ffprobe = Join-Path $ffdir 'ffprobe.exe'
-if (-not (Test-Path $ffmpeg)) { throw "No $ffmpeg`: run pwsh scripts\get-ffmpeg.ps1 first" }
+$Bat = (Resolve-Path "$PSScriptRoot\..\SendToDiscord.bat").Path
 $targetMb = [int]((Select-String -Path $Bat -Pattern '^set "TARGET_MB=(\d+)"').Matches[0].Groups[1].Value)
 
 $work = Join-Path ([IO.Path]::GetTempPath()) "sendtodiscord-test-$([guid]::NewGuid())"
 New-Item -ItemType Directory $work | Out-Null
-$failures = [Collections.Generic.List[string]]::new()
-function Check([bool]$ok, [string]$what) {
-    if ($ok) { "  ok    $what" } else { "  FAIL  $what"; $failures.Add($what) }
-}
 
-function New-Clip([string]$Path, [int]$Seconds, [string]$Video, [string]$Bitrate) {
-    & $ffmpeg -v error -y -f lavfi -i $Video -f lavfi -i "sine=frequency=440:sample_rate=48000" -t $Seconds `
-        -c:v libx264 -preset ultrafast -b:v $Bitrate -c:a aac -shortest $Path
-    if ($LASTEXITCODE) { throw "ffmpeg could not make $Path" }
-}
-
-function Get-Duration([string]$Path) {
-    [double](& $ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 $Path)
-}
-
-# Runs the script on the given files with the given PATH; returns the lines it printed. nul answers its final pause.
-# ProcessStartInfo, not `cmd /c ...` from PowerShell, which re-quotes the arguments: cmd must get the exact line
-# Explorer gives it, each path in its own quotes.
-function Invoke-SendTo([string]$Script, [string[]]$Files, [string]$PathVar) {
-    $line = (@($Script) + $Files | ForEach-Object { "`"$_`"" }) -join ' '
-    $psi = [Diagnostics.ProcessStartInfo]::new("$env:SystemRoot\System32\cmd.exe")
-    # /s: cmd strips only the outer pair of quotes, so every path keeps its own.
-    $psi.Arguments = "/d /s /c `"$line < nul`""
-    $psi.Environment['PATH'] = $PathVar
-    $psi.RedirectStandardOutput = $true
-    $psi.RedirectStandardError = $true
-    $psi.StandardOutputEncoding = [Text.Encoding]::UTF8
-    $psi.UseShellExecute = $false
-    $p = [Diagnostics.Process]::Start($psi)
-    $p.StandardError.ReadToEndAsync() | Out-Null # FFmpeg's progress: drained so it cannot fill the pipe and block
-    $out = $p.StandardOutput.ReadToEnd()
-    $p.WaitForExit()
-    $out -split "`r?`n"
-}
-
-$windowsOnly = "$env:SystemRoot\System32;$env:SystemRoot"
 try {
     # 1. A clip far above the target, its name full of what cmd parses (& ( ) and an accent), and a short second clip
     #    in the same call: Send to with several files selected.
