@@ -1,0 +1,48 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!-- Id derives a stable UpgradeCode: never change it, or a newer MSI installs beside the old one
+       instead of replacing it. Per user: no admin prompt, and Send to is a per-user menu anyway. -->
+  <Package Id="NotDjz.SendToDiscord" Name="SendToDiscord" Manufacturer="logblast"
+           Version="$(var.Version)" Scope="perUser">
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="SendToDiscord" />
+      </Directory>
+    </StandardDirectory>
+
+    <!-- A per-user component needs an HKCU KeyPath and its folders removed on uninstall (ICE38,
+         ICE64). The script finds FFmpeg beside itself. A file plus a registry KeyPath cannot get a
+         generated Guid: this one is fixed, never change it. -->
+    <Component Directory="INSTALLFOLDER" Guid="B01BE181-6DB1-469D-8B84-355589ABEB3B">
+      <File Id="Script" Source="SendToDiscord.bat" KeyPath="no">
+        <!-- The Send to entry. Explorer passes the selected files to the script. -->
+        <Shortcut Id="SendTo" Name="SendToDiscord" Directory="SendToFolder" WorkingDirectory="INSTALLFOLDER"
+                  Icon="SendToDiscord.ico" Description="Re-encode videos to fit Discord's upload limit" />
+      </File>
+      <File Id="FFmpeg" Source="build\ffmpeg\ffmpeg.exe" KeyPath="no" />
+      <File Id="FFprobe" Source="build\ffmpeg\ffprobe.exe" KeyPath="no" />
+      <RegistryValue Root="HKCU" Key="Software\NotDjz\SendToDiscord" Name="Installed" Type="integer"
+                     Value="1" KeyPath="yes" />
+      <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
+      <RemoveFolder Id="RemoveProgramsFolder" Directory="ProgramsFolder" On="uninstall" />
+    </Component>
+
+    <!-- Settings > Apps: publisher, comment, icon and link. -->
+    <Icon Id="SendToDiscord.ico" SourceFile="installer\sendtodiscord.ico" />
+    <Property Id="ARPPRODUCTICON" Value="SendToDiscord.ico" />
+    <Property Id="ARPCOMMENTS" Value="Created by logblast" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/NotDjz/SendToDiscord" />
+
+    <!-- One screen with the credits, the FFmpeg notice and the license, then a last screen on how to use it. -->
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="installer\license.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="installer\banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="installer\dialog.bmp" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT"
+              Value="Created by logblast. Right-click a video, then Send to &gt; SendToDiscord (on Windows 11, under Show more options)." />
+  </Package>
+</Wix>
