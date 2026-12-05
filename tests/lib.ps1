@@ -20,15 +20,20 @@ function Get-Duration([string]$Path) {
     [double](& $ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 $Path)
 }
 
-# Runs the script on the given files with the given PATH; returns the lines it printed. nul answers its final pause.
+# Runs the script on the given files with the given PATH (and optionally the folder it starts in and %TEMP%);
+# returns the lines it printed. nul answers its final pause.
 # ProcessStartInfo, not `cmd /c ...` from PowerShell, which re-quotes the arguments: cmd must get the exact line
 # Explorer gives it, each path in its own quotes.
-function Invoke-SendTo([string]$Script, [string[]]$Files, [string]$PathVar) {
+function Invoke-SendTo([string]$Script, [string[]]$Files, [string]$PathVar, [string]$WorkDir, [string]$Temp) {
     $line = (@($Script) + $Files | ForEach-Object { "`"$_`"" }) -join ' '
     $psi = [Diagnostics.ProcessStartInfo]::new("$env:SystemRoot\System32\cmd.exe")
     # /s: cmd strips only the outer pair of quotes, so every path keeps its own.
     $psi.Arguments = "/d /s /c `"$line < nul`""
     $psi.Environment['PATH'] = $PathVar
+    # Explorer does not set it, and some shells do: with it, cmd skips the starting folder when it looks up a command.
+    $psi.Environment.Remove('NoDefaultCurrentDirectoryInExePath') | Out-Null
+    if ($WorkDir) { $psi.WorkingDirectory = $WorkDir }
+    if ($Temp) { $psi.Environment['TEMP'] = $Temp; $psi.Environment['TMP'] = $Temp }
     $psi.RedirectStandardOutput = $true
     $psi.RedirectStandardError = $true
     $psi.StandardOutputEncoding = [Text.Encoding]::UTF8

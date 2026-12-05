@@ -37,24 +37,47 @@ try {
     Check (-not ($out -match '^INJECTED')) 'no part of a file name runs as a command'
     Check ([bool]($out -match 'created by logblast')) 'the banner credits logblast'
 
-    # 2. The installed layout: ffmpeg beside the script and not on PATH.
-    "FFmpeg beside the script only"
-    $app = New-Item -ItemType Directory (Join-Path $work 'app')
+    # 2. The installed layout: ffmpeg beside the script and not on PATH. A ! in the install folder and in %TEMP%
+    #    (a user profile such as C:\Users\Jo!e): delayed expansion must not eat it.
+    "FFmpeg beside the script only, ! in its folder and in TEMP"
+    $app = New-Item -ItemType Directory (Join-Path $work 'app ! dir')
+    $temp = New-Item -ItemType Directory (Join-Path $work 'tmp ! dir')
     Copy-Item $Bat, $ffmpeg, $ffprobe $app
     $clip = Join-Path $work 'beside.mp4'
     New-Clip $clip 2 'testsrc2=size=640x360:rate=30' '1M'
-    $out = Invoke-SendTo (Join-Path $app (Split-Path $Bat -Leaf)) @($clip) $windowsOnly
+    $out = Invoke-SendTo (Join-Path $app (Split-Path $Bat -Leaf)) @($clip) $windowsOnly -Temp $temp
     Check (Test-Path -LiteralPath (Join-Path $work 'beside_discord.mp4')) 'it runs with the ffmpeg next to it'
+    Check (@(Get-ChildItem -LiteralPath $temp).Count -eq 0) 'it leaves nothing in TEMP'
 
     # 3. FFmpeg fails (audio only: there is no video to encode) while an older _discord.mp4 is there: the old file
-    #    must not be reported as this run's result.
+    #    must be neither reported as this run's result nor replaced.
     "FFmpeg fails, an older output exists"
     $voice = Join-Path $work 'voice.m4a'
     & $ffmpeg -v error -y -f lavfi -i "sine=frequency=440:sample_rate=48000" -t 2 -c:a aac $voice
-    Copy-Item $clip (Join-Path $work 'voice_discord.mp4')
+    $older = Join-Path $work 'voice_discord.mp4'
+    Copy-Item $clip $older
     $out = Invoke-SendTo $Bat @($voice) "$ffdir;$windowsOnly"
     Check ([bool]($out -match '^FAILED: voice\.m4a')) 'it reports the failure'
     Check (-not ($out -match 'voice_discord')) 'it does not report the older file as a success'
+    Check ((Get-FileHash $older).Hash -eq (Get-FileHash $clip).Hash) 'the older file is left as it was'
+    Check (@(Get-ChildItem $work -Filter '*.part*').Count -eq 0) 'no partial file is left'
+
+    # 4. A file ffprobe cannot time (a raw H.264 stream: duration N/A), then a normal one.
+    "Duration N/A, then a normal clip"
+    $raw = Join-Path $work 'raw.h264'
+    & $ffmpeg -v error -y -f lavfi -i 'testsrc2=size=640x360:rate=30' -t 2 -c:v libx264 -preset ultrafast -f h264 $raw
+    $out = Invoke-SendTo $Bat @($raw, $clip) "$ffdir;$windowsOnly"
+    Check ([bool]($out -match '^Cannot read the duration')) 'the raw stream is skipped'
+    Check ([bool]($out -match '^OK: beside_discord\.mp4')) 'the next file is still compressed'
+
+    # 5. An ffmpeg planted beside the video, in the folder the script starts in: cmd looks there before PATH.
+    "Planted ffmpeg in the starting folder"
+    $dl = New-Item -ItemType Directory (Join-Path $work 'downloads')
+    foreach ($n in 'ffmpeg.cmd', 'ffprobe.cmd') { Set-Content (Join-Path $dl $n) "@echo planted> `"%~dp0planted.txt`"" }
+    Copy-Item $clip (Join-Path $dl 'video.mp4')
+    $out = Invoke-SendTo $Bat @((Join-Path $dl 'video.mp4')) "$ffdir;$windowsOnly" -WorkDir $dl
+    Check (-not (Test-Path (Join-Path $dl 'planted.txt'))) 'the planted ffmpeg does not run'
+    Check ([bool]($out -match '^OK: video_discord\.mp4')) 'the real one compresses the video'
 } finally {
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }
