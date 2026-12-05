@@ -93,6 +93,9 @@ try {
     for ($i = 0; $i -lt 240 -and -not (Test-Path -LiteralPath $result); $i++) { Start-Sleep -Milliseconds 500 }
     Check (Test-Path -LiteralPath $result) 'the clip was compressed'
     Check (@(Get-ChildItem $work -Filter '*.part').Count -eq 0) 'no partial file is left'
+    # The file is renamed into place just before the window hears the encode is done (it polls every 100 ms); closing
+    # in between would rightly ask whether to stop the encode. Let it catch up first.
+    Start-Sleep -Seconds 2
     Get-App | Where-Object MainWindowHandle -ne 0 | ForEach-Object { $_.CloseMainWindow() | Out-Null }
     for ($i = 0; $i -lt 40 -and (Get-App).Count; $i++) { Start-Sleep -Milliseconds 250 }
     Check ((Get-App).Count -eq 0) 'closing the window ends the app'
