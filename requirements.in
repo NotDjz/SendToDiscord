@@ -1,0 +1,8 @@
+# Edit this file, never requirements.txt: that is the lock pip-compile writes from it, with a hash per file.
+# One lock for running, testing and building, so CI tests exactly what the exe bundles.
+sv-ttk
+pyinstaller
+
+# Windows-only dependencies of PyInstaller, named here so the lock comes out the same whatever OS compiles it.
+pefile
+pywin32-ctypes

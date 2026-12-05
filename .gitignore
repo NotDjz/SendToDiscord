@@ -8,3 +8,8 @@ build/
 # Local agent notes, never committed
 .claude/
 CLAUDE.md
+
+# Python
+.venv/
+__pycache__/
+*.spec
