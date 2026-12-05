@@ -46,8 +46,11 @@ def save_target(path: Path, target_mb: int) -> None:
     path.write_text(json.dumps({"target_mb": target_mb}), encoding="utf-8")
 
 
-def reveal_command(path: Path) -> list[str]:
-    return ["explorer.exe", "/select,", str(path)]
+def reveal_command(path: Path) -> str:
+    """Explorer, by its full path, opening the folder with the file selected. One string with the path quoted: as a
+    list, Python quotes it only when it holds a space, and Explorer splits /select at a comma. Windows file names
+    cannot contain a quote, so the quoting cannot be broken."""
+    return f'"{Path(os.environ["SystemRoot"]) / "explorer.exe"}" /select,"{path}"'
 
 
 def elide(name: str, width: int = 44) -> str:

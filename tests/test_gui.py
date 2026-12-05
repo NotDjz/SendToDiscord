@@ -4,6 +4,7 @@ python -m unittest tests.test_gui"""
 
 import ctypes
 import json
+import os
 import shutil
 import tempfile
 import time
@@ -152,9 +153,12 @@ class Window(unittest.TestCase):
                 self.assertEqual(sendtodiscord.load_target(self.config), 19)
 
     def test_show_in_folder_selects_the_file(self):
+        # One string, the path quoted even without spaces: Explorer splits /select at commas otherwise. Explorer by its
+        # full path, never one found in the current folder.
+        explorer = Path(os.environ["SystemRoot"]) / "explorer.exe"
         self.assertEqual(
-            sendtodiscord.reveal_command(Path(r"C:\v\a & b_discord.mp4")),
-            ["explorer.exe", "/select,", r"C:\v\a & b_discord.mp4"],
+            sendtodiscord.reveal_command(Path(r"C:\v\a,b_discord.mp4")),
+            f'"{explorer}" /select,"C:\\v\\a,b_discord.mp4"',
         )
 
     def test_closing_during_an_encode_stops_it_cleanly(self):
