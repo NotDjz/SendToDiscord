@@ -15,12 +15,15 @@
     </StandardDirectory>
 
     <!-- A per-user component needs an HKCU KeyPath and its folders removed on uninstall (ICE38,
-         ICE64). The script finds FFmpeg beside itself. A file plus a registry KeyPath cannot get a
-         generated Guid: this one is fixed, never change it. -->
+         ICE64). The app finds FFmpeg beside itself. A file plus a registry KeyPath cannot get a
+         generated Guid: this one is fixed, never change it. Version 1 installed SendToDiscord.bat in
+         this component; a major upgrade removes the old product first, so the .bat goes with it. -->
     <Component Directory="INSTALLFOLDER" Guid="B01BE181-6DB1-469D-8B84-355589ABEB3B">
-      <File Id="Script" Source="SendToDiscord.bat" KeyPath="no">
-        <!-- The Send to entry. Explorer passes the selected files to the script. -->
+      <File Id="App" Source="dist\SendToDiscord.exe" KeyPath="no">
+        <!-- Send to opens the app with the selected files; the Start menu opens it empty, to drop files on. -->
         <Shortcut Id="SendTo" Name="SendToDiscord" Directory="SendToFolder" WorkingDirectory="INSTALLFOLDER"
+                  Icon="SendToDiscord.ico" Description="Re-encode videos to fit Discord's upload limit" />
+        <Shortcut Id="StartMenu" Name="SendToDiscord" Directory="ProgramMenuFolder" WorkingDirectory="INSTALLFOLDER"
                   Icon="SendToDiscord.ico" Description="Re-encode videos to fit Discord's upload limit" />
       </File>
       <File Id="FFmpeg" Source="build\ffmpeg\ffmpeg.exe" KeyPath="no" />
@@ -43,6 +46,6 @@
     <WixVariable Id="WixUIBannerBmp" Value="installer\banner.bmp" />
     <WixVariable Id="WixUIDialogBmp" Value="installer\dialog.bmp" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT"
-              Value="Created by logblast. Right-click a video, then Send to &gt; SendToDiscord (on Windows 11, under Show more options)." />
+              Value="Created by logblast. Open SendToDiscord from the Start menu and drop videos on its window, or right-click videos, then Send to &gt; SendToDiscord." />
   </Package>
 </Wix>

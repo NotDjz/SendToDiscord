@@ -13,3 +13,8 @@ CLAUDE.md
 .venv/
 __pycache__/
 *.spec
+
+# Metrics (coverage, crapper, mutator)
+.coverage
+target/
+.metrics/
