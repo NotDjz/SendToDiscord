@@ -32,35 +32,66 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # PEP 8 through ruff format, and the lint set ruff.toml selects. Exact versions, each checked by hash.
+      - run: python -m pip install --require-hashes -r requirements-dev.txt
+      - run: python -m ruff format --check .
+      - run: python -m ruff check .
+      - run: python -m pip install --require-hashes -r requirements.txt
       # The pinned FFmpeg, checked by SHA-256 before extraction: the tests run the real one.
       - run: ./scripts/get-ffmpeg.ps1
-      # SendToDiscord.bat run through cmd as Send to runs it: sizes, hostile file names, FFmpeg beside the script,
-      # failures reported.
-      - run: ./tests/compress.ps1
+      # Unit tests, encodes with the real FFmpeg (sizes, hostile names, failures, cancel) and the window driven
+      # through real WM_DROPFILES and WM_COPYDATA messages.
+      - run: python -m unittest -v
 
-  # The installer's whole life on a disposable runner: install, a clip compressed by the installed copy, upgrade,
-  # uninstall. Per user, so no admin is involved.
+  # The installer's whole life on a disposable runner: the released v1.0.0 installed, upgraded to this build, a
+  # clip compressed by the installed app, uninstalled. Per user, so no admin is involved.
   msi:
     name: msi
     runs-on: windows-latest
     timeout-minutes: 30
+    env:
+      PYTHON: python # build-msi.ps1: the interpreter setup-python installed
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes -r requirements.txt
       # WiX and its UI extension, each checked against nuget.org's published SHA-512 before use.
       - run: ./scripts/install-wix.ps1
-      - run: ./build-msi.ps1 -Version 0.0.1
-      - run: ./build-msi.ps1 -Version 0.0.2
+      # Above every release so far, so installing it over v1.0.0 is an upgrade; never published.
+      - run: ./build-msi.ps1 -Version 1.99.0
       # ICE61 (same-version upgrades allowed) and ICE91 (per user) are expected warnings; an error fails the step.
       - run: |
-          wix msi validate dist/SendToDiscord-0.0.2-x64.msi
+          wix msi validate dist/SendToDiscord-1.99.0-x64.msi
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - run: ./tests/msi/lifecycle.ps1 -Old dist/SendToDiscord-0.0.1-x64.msi -New dist/SendToDiscord-0.0.2-x64.msi -Out "$env:RUNNER_TEMP\lifecycle"
+      - run: |
+          $old = ./tests/msi/get-release.ps1 -Out $env:RUNNER_TEMP
+          ./tests/msi/lifecycle.ps1 -Old $old -New dist/SendToDiscord-1.99.0-x64.msi -Out "$env:RUNNER_TEMP\lifecycle"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: msi-lifecycle
           path: ${{ runner.temp }}/lifecycle
           if-no-files-found: ignore
+
+  audit:
+    name: audit
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --require-hashes -r requirements-dev.txt
+      # The lock holds everything the exe is made of, PyInstaller included. --strict fails on any package that
+      # could not be audited instead of skipping it.
+      - run: python -m pip_audit --strict --disable-pip --require-hashes -r requirements.txt
 
   secrets:
     name: secrets

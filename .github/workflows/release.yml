@@ -46,8 +46,13 @@ jobs:
       attestations: write
     outputs:
       msi: ${{ steps.version.outputs.msi }}
+    env:
+      PYTHON: python # build-msi.ps1: the interpreter setup-python installed
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
       # The version comes from the tag, and the tag must have its CHANGELOG.md section: those are the notes.
       - id: version
         run: |
@@ -59,19 +64,22 @@ jobs:
           "version=$version" >> $env:GITHUB_OUTPUT
           "msi=SendToDiscord-$version-x64.msi" >> $env:GITHUB_OUTPUT
           Set-Content notes.md $m.Value.Trim()
+      # Exact versions, each checked by hash: what the exe bundles.
+      - run: python -m pip install --require-hashes -r requirements.txt
       - run: ./scripts/get-ffmpeg.ps1
-      - run: ./tests/compress.ps1
+      - run: python -m unittest -v
       # WiX checked against nuget.org's published SHA-512 before use.
       - run: ./scripts/install-wix.ps1
-      # 0.0.1 only to upgrade from in the lifecycle test; it is not published.
-      - run: ./build-msi.ps1 -Version 0.0.1
       - run: ./build-msi.ps1 -Version ${{ steps.version.outputs.version }}
       - env:
           MSI: ${{ steps.version.outputs.msi }}
         run: |
           wix msi validate "dist/$env:MSI"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          ./tests/msi/lifecycle.ps1 -Old dist/SendToDiscord-0.0.1-x64.msi -New "dist/$env:MSI" -Out "$env:RUNNER_TEMP\lifecycle"
+          # Upgraded from the released v1.0.0, checked against its published SHA-256.
+          $old = ./tests/msi/get-release.ps1 -Out $env:RUNNER_TEMP
+          ./tests/msi/lifecycle.ps1 -Old $old -New "dist/$env:MSI" -Out "$env:RUNNER_TEMP\lifecycle"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       # The msiexec logs explain a failure; they go with the runner otherwise.
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -83,25 +91,25 @@ jobs:
           MSI: ${{ steps.version.outputs.msi }}
         run: |
           $ffmpeg = (Select-String scripts/get-ffmpeg.ps1 -Pattern "^\`$Version = '(.+)'").Matches[0].Groups[1].Value
-          $lines = foreach ($f in "dist\$env:MSI", "SendToDiscord.bat") {
+          $lines = foreach ($f in "dist\$env:MSI", "dist\SendToDiscord.exe") {
             "- ``$(Split-Path $f -Leaf)``: SHA-256 ``$((Get-FileHash $f -Algorithm SHA256).Hash.ToLower())``"
           }
           Add-Content notes.md ("`n`nCreated by logblast.`n`n" +
             "The MSI installs for your account only (no admin) and bundles FFmpeg $ffmpeg (gyan.dev essentials build, GPL v3), unmodified. " +
-            "``SendToDiscord.bat`` alone needs FFmpeg on PATH. " +
+            "``SendToDiscord.exe`` alone needs FFmpeg beside it or on PATH. " +
             "Built by GitHub Actions from this tag; verify with ``gh attestation verify <file> -R $env:GITHUB_REPOSITORY``.`n`n" +
             ($lines -join "`n"))
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             dist/${{ steps.version.outputs.msi }}
-            SendToDiscord.bat
+            dist/SendToDiscord.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
           path: |
             dist/${{ steps.version.outputs.msi }}
-            SendToDiscord.bat
+            dist/SendToDiscord.exe
             notes.md
           if-no-files-found: error
 
@@ -123,6 +131,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MSI: ${{ needs.build.outputs.msi }}
         run: |
-          # upload-artifact kept the paths below their common root, the repository: dist/ for the MSI.
-          gh release create "$GITHUB_REF_NAME" "dist/$MSI" SendToDiscord.bat --repo "$GITHUB_REPOSITORY" \
+          # upload-artifact kept the paths below their common root, the repository: dist/ for the MSI and the exe.
+          gh release create "$GITHUB_REF_NAME" "dist/$MSI" dist/SendToDiscord.exe --repo "$GITHUB_REPOSITORY" \
             --title "SendToDiscord $GITHUB_REF_NAME" --verify-tag --notes-file notes.md
