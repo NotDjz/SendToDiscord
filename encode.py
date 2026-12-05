@@ -125,10 +125,17 @@ def locate_tools() -> Tools | None:
 
 
 def probe_duration(src: Path, tools: Tools) -> int | None:
+    try:
+        return _probe(src, tools)
+    except subprocess.TimeoutExpired:  # a stalled share or a malformed stream: skip it, do not hang
+        return None
+
+
+def _probe(src: Path, tools: Tools) -> int | None:
     # file: makes FFmpeg read a file whatever the name looks like (no protocol such as concat: or http:).
     run = subprocess.run(
         [tools.ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", f"file:{src}"],
-        capture_output=True, encoding="utf-8", errors="replace", creationflags=CREATE_NO_WINDOW,
+        capture_output=True, encoding="utf-8", errors="replace", creationflags=CREATE_NO_WINDOW, timeout=60,
     )  # fmt: skip
     return parse_duration(run.stdout) if run.returncode == 0 else None
 
@@ -148,6 +155,7 @@ def encode(
     duration_cs = probe_duration(src, tools)
     if duration_cs is None:
         return Result("skipped", "Not a video, or FFmpeg cannot read it")
+    duration_cs = max(duration_cs, 1)  # under 10 ms truncates to 0: progress divides by it
     p = plan(duration_cs, target_mb)
     out = output_path(src)
     part = out.with_name(out.name + ".part")

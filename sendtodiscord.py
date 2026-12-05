@@ -64,30 +64,28 @@ class Row:
     """One file in the queue, on two lines: its name, then what is happening to it. The progress bar while it runs,
     then Show in folder once it is done, sit on the right."""
 
-    def __init__(self, parent: ttk.Frame, path: Path, bar_length: int = 160):
+    def __init__(self, parent: ttk.Frame, path: Path, px=round):
         self.path = path
-        self.active = False
         self.output: Path | None = None
-        frame = ttk.Frame(parent, padding=(0, 8))
+        frame = ttk.Frame(parent, padding=(0, px(8)))
         frame.columnconfigure(0, weight=1)
         self.name = ttk.Label(frame, text=elide(path.name, 64))
         self.status = ttk.Label(frame, text="Waiting", style="Dim.TLabel")
-        self.bar = ttk.Progressbar(frame, length=bar_length, maximum=100)
+        self.bar = ttk.Progressbar(frame, length=px(160), maximum=100)
         self.reveal = ttk.Button(frame, text="Show in folder", command=self._reveal)
         self.name.grid(row=0, column=0, sticky="w")
-        self.status.grid(row=1, column=0, sticky="w", pady=(2, 0))
+        self.status.grid(row=1, column=0, sticky="w", pady=(px(2), 0))
         frame.pack(fill="x")
+        self.gap = px(16)
         ttk.Separator(parent).pack(fill="x")
 
     def running(self, stage: int, fraction: float) -> None:
-        self.active = True
         percent = round((stage - 1 + fraction) * 50)
         self.status.configure(text=f"Encoding · {percent}% · pass {stage} of 2", style="TLabel")
         self.bar.configure(value=percent)
-        self.bar.grid(row=0, column=1, rowspan=2, padx=(16, 0))
+        self.bar.grid(row=0, column=1, rowspan=2, padx=(self.gap, 0))
 
     def finished(self, result: encode.Result) -> None:
-        self.active = False
         self.bar.grid_remove()
         if result.status == "ok":
             self.output = result.output
@@ -95,7 +93,7 @@ class Row:
             if result.too_long:
                 text += " · long for this limit, low quality"
             self.status.configure(text=text, style="Warn.TLabel" if result.too_long else "Ok.TLabel")
-            self.reveal.grid(row=0, column=1, rowspan=2, padx=(16, 0))
+            self.reveal.grid(row=0, column=1, rowspan=2, padx=(self.gap, 0))
         elif result.status == "skipped":
             self.status.configure(
                 text=f"Skipped: {result.message[:1].lower()}{result.message[1:]}", style="Warn.TLabel"
@@ -117,6 +115,7 @@ class App:
         self.jobs: queue.Queue = queue.Queue()  # to the worker
         self.cancel = threading.Event()
         self.closed = False
+        self.pending = 0  # queued or encoding, until the result is shown
         self.target = tk.IntVar(value=load_target(config))
         self._target_mb = self.target.get()  # read by the worker: Tk variables belong to the Tk thread
         self.target.trace_add("write", lambda *_: self._set_target())
@@ -162,7 +161,7 @@ class App:
 
         limits = ttk.Frame(outer)
         limits.grid(row=0, column=0, sticky="w")
-        ttk.Label(limits, text="Size limit").pack(side="left", padx=(0, 12))
+        ttk.Label(limits, text="Size limit").pack(side="left", padx=(0, self.px(12)))
         for target_mb, label in LIMITS:
             ttk.Radiobutton(limits, text=label, value=target_mb, variable=self.target).pack(
                 side="left", padx=(0, self.px(14))
@@ -193,11 +192,11 @@ class App:
         self.scroller.bind(
             "<Configure>", lambda e: (self.scroller.itemconfigure(window, width=e.width), self._fit_list())
         )
-        self.root.bind_all("<MouseWheel>", lambda e: self.scroller.yview_scroll(-e.delta // 120, "units"))
+        self.root.bind_all("<MouseWheel>", lambda e: self.scroller.yview_scroll(-1 if e.delta > 0 else 1, "units"))
 
         footer = ttk.Frame(outer)
-        footer.grid(row=3, column=0, sticky="ew", pady=(10, 0))
-        ttk.Separator(footer).pack(fill="x", pady=(0, 8))
+        footer.grid(row=3, column=0, sticky="ew", pady=(self.px(10), 0))
+        ttk.Separator(footer).pack(fill="x", pady=(0, self.px(8)))
         self.credits = ttk.Label(footer, text="SendToDiscord · created by logblast", style="Dim.TLabel")
         self.credits.pack(side="left")
         if self.tools is None:
@@ -242,11 +241,12 @@ class App:
             self.outer.rowconfigure(2, weight=1)
             self.queue_area.grid(row=2, column=0, sticky="nsew")
         for p in paths:
-            row = Row(self.list, Path(p), self.px(160))
+            row = Row(self.list, Path(p), self.px)
             self.rows.append(row)
             if self.tools is None:
                 row.finished(encode.Result("failed", "FFmpeg was not found beside the app or on PATH"))
             else:
+                self.pending += 1
                 self.jobs.put((row, Path(p)))
 
     def _browse(self) -> None:
@@ -271,6 +271,8 @@ class App:
                 result = encode.encode(path, self._target_mb, self.tools, progress, self.cancel)
             except OSError as e:  # e.g. the folder is read-only: this file fails, the queue goes on
                 result = encode.Result("failed", e.strerror or str(e))
+            except Exception as e:  # a bug must not leave the rest of the queue waiting forever
+                result = encode.Result("failed", str(e) or type(e).__name__)
             self.events.put(("done", row, result))
 
     def _poll(self) -> None:
@@ -284,11 +286,12 @@ class App:
                 args[0].running(*args[1:])
             else:
                 args[0].finished(args[1])
+                self.pending -= 1
         self._next_poll = self.root.after(100, self._poll)
 
     @property
     def busy(self) -> bool:
-        return any(row.active for row in self.rows) or not self.jobs.empty()
+        return self.pending > 0
 
     def request_close(self) -> None:
         """The window's close button: an encode can take minutes, so ask before throwing it away."""
@@ -308,8 +311,8 @@ class App:
         while not self.jobs.empty():
             self.jobs.get()
         self.jobs.put(None)
-        self.worker.join(timeout=15)
         self.receiver.close()
+        self.worker.join(timeout=15)
         self.root.destroy()
 
 

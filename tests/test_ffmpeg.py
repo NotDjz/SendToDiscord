@@ -102,6 +102,19 @@ class Encode(unittest.TestCase):
         self.assertFalse((self.dir / "long_discord.mp4").exists())
         self.assert_clean()
 
+    def test_odd_height_is_encoded(self):
+        src = media.make_clip(self.dir / "odd.mp4", 2, "testsrc2=size=640x361:rate=30")
+        result = self.run_encode(src)
+        self.assertEqual(result.status, "ok", result.message)
+
+    def test_shorter_than_a_hundredth_of_a_second(self):
+        tiny = self.dir / "tiny.mp4"
+        media.ffmpeg("-f", "lavfi", "-i", "testsrc2=size=320x180:rate=1000", "-frames:v", "1", "-c:v", "libx264",
+                     str(tiny))  # fmt: skip
+        self.assertEqual(encode.parse_duration(media.probe(tiny, "format=duration")[0]), 0)
+        result = self.run_encode(tiny)  # must return, not raise
+        self.assertIn(result.status, ("ok", "failed"))
+
     def test_bigger_limit_gives_a_bigger_file(self):
         src = media.make_clip(self.dir / "noisy.mp4", 20, media.NOISY, "16M")
         small = self.run_encode(src, target_mb=10).size

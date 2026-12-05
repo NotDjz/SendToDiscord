@@ -28,6 +28,8 @@ shell32.DragQueryFileW.restype = wintypes.UINT
 shell32.DragQueryFileW.argtypes = (wintypes.HANDLE, wintypes.UINT, wintypes.LPWSTR, wintypes.UINT)
 shell32.DragFinish.argtypes = (wintypes.HANDLE,)
 kernel32.CreateMutexW.restype = wintypes.HANDLE
+dwmapi = ctypes.WinDLL("dwmapi")
+dwmapi.DwmSetWindowAttribute.argtypes = (wintypes.HWND, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD)
 kernel32.CreateMutexW.argtypes = (ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR)
 
 GWLP_WNDPROC = -4
@@ -61,7 +63,7 @@ def system_theme() -> str:
 
 def title_bar(hwnd: int, dark: bool) -> None:
     value = ctypes.c_int(int(dark))
-    ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 20, ctypes.byref(value), ctypes.sizeof(value))  # immersive dark
+    dwmapi.DwmSetWindowAttribute(hwnd, 20, ctypes.byref(value), ctypes.sizeof(value))  # immersive dark
 
 
 def window_handle(root) -> int:
@@ -77,13 +79,16 @@ def single_instance(name: str) -> bool:
 
 
 def forward_files(title: str, paths: list[str]) -> bool:
-    """Hand paths to the open window titled `title` and bring it to the front; False if there is none."""
-    hwnd = user32.FindWindowW(None, title)
+    """Hand paths to the open window titled `title` and bring it to the front. False if there is none, or if it did
+    not take them: only a Tk window (class TkTopLevel) with a FileReceiver answers 1, not a message box or an
+    Explorer folder of the same name."""
+    hwnd = user32.FindWindowW("TkTopLevel", title)
     if not hwnd:
         return False
     data = ctypes.create_unicode_buffer("\0".join(paths))
     cds = COPYDATASTRUCT(FORWARD_TAG, ctypes.sizeof(data), ctypes.cast(data, ctypes.c_void_p))
-    user32.SendMessageW(hwnd, WM_COPYDATA, 0, ctypes.addressof(cds))
+    if user32.SendMessageW(hwnd, WM_COPYDATA, 0, ctypes.addressof(cds)) != 1:
+        return False
     user32.ShowWindow(hwnd, 9)  # SW_RESTORE
     user32.SetForegroundWindow(hwnd)
     return True

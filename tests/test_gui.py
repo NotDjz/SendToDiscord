@@ -86,6 +86,45 @@ class Window(unittest.TestCase):
         self.assertTrue(win32.forward_files(sendtodiscord.WINDOW_TITLE, [str(clip)]))
         self.pump_until(lambda: self.statuses() and self.statuses()[0].startswith("OK"))
 
+    def test_forwarding_fails_when_no_window_takes_the_files(self):
+        # Another top-level window with the same title (a message box, an Explorer folder named SendToDiscord) must
+        # not swallow them: the second launch then opens its own window instead of losing the files.
+        decoy = tk.Toplevel(self.root)
+        decoy.title(sendtodiscord.WINDOW_TITLE)
+        decoy.withdraw()
+        self.receiver_off()
+        self.assertFalse(win32.forward_files(sendtodiscord.WINDOW_TITLE, [str(self.dir / "x.mp4")]))
+        decoy.destroy()
+
+    def receiver_off(self):
+        self.app.receiver.close()
+        self.app.receiver.close = lambda: None  # tearDown closes the app, which closes it again
+
+    def test_busy_as_soon_as_a_file_is_queued(self):
+        clip = media.make_clip(self.dir / "queued.mp4")
+        self.app.add([str(clip)])
+        self.assertTrue(self.app.busy, "no window between queueing and the first progress report")
+        self.pump_until(lambda: self.statuses()[0].startswith("OK"))
+        self.assertFalse(self.app.busy)
+
+    def test_a_crash_in_one_encode_does_not_stop_the_queue(self):
+        clips = [media.make_clip(self.dir / f"{n}.mp4") for n in ("first", "second")]
+        real = encode.encode
+
+        def boom(path, *args):
+            if path.name == "first.mp4":
+                raise ValueError("unexpected")
+            return real(path, *args)
+
+        encode.encode = boom
+        try:
+            self.app.add([str(c) for c in clips])
+            self.pump_until(lambda: len(self.statuses()) == 2 and not self.app.busy)
+        finally:
+            encode.encode = real
+        self.assertEqual(self.statuses()[0], "Failed: unexpected")
+        self.assertTrue(self.statuses()[1].startswith("OK"))
+
     def test_a_second_launch_hands_over_and_ends(self):
         clip = media.make_clip(self.dir / "second launch.mp4")
         sendtodiscord.hand_over([], wait=0)  # this process is the first instance, as the open window's would be
