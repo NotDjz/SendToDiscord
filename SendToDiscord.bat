@@ -18,13 +18,15 @@ echo SendToDiscord - created by logblast
 set "TARGET_MB=19"
 set "AUDIO_KBPS=96"
 
-where ffmpeg >nul 2>&1 || (echo ERROR: ffmpeg not found beside this script or on PATH. & pause & exit /b 1)
-where ffprobe >nul 2>&1 || (echo ERROR: ffprobe not found beside this script or on PATH. & pause & exit /b 1)
+:: Every way out is exit, which ends cmd itself, never a return to it. Explorer quotes a path only if it holds a
+:: space: for clip&calc&.mp4 the cmd that started this script splits its line, and would run calc after it.
+where ffmpeg >nul 2>&1 || (echo ERROR: ffmpeg not found beside this script or on PATH. & pause & exit 1)
+where ffprobe >nul 2>&1 || (echo ERROR: ffprobe not found beside this script or on PATH. & pause & exit 1)
 
 if "%~1"=="" (
     echo Right-click one or more videos, then Send to ^> SendToDiscord.
     pause
-    exit /b
+    exit
 )
 
 :: Target size in kilobits (1 MB = 1048576 bytes = ~8388 kbit)
@@ -129,3 +131,4 @@ goto loop
 echo.
 echo Done.
 pause
+exit

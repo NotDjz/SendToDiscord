@@ -78,6 +78,14 @@ try {
     $out = Invoke-SendTo $Bat @((Join-Path $dl 'video.mp4')) "$ffdir;$windowsOnly" -WorkDir $dl
     Check (-not (Test-Path (Join-Path $dl 'planted.txt'))) 'the planted ffmpeg does not run'
     Check ([bool]($out -match '^OK: video_discord\.mp4')) 'the real one compresses the video'
+
+    # 6. A name with & and no space: Explorer passes it unquoted, so cmd splits the line before the script starts and
+    #    runs what follows the & once the script returns to it.
+    "& in a name without spaces"
+    $bare = Join-Path $work 'clip&echo,INJECTED&.mp4'
+    Copy-Item $clip $bare
+    $out = Invoke-SendTo $Bat @($bare) "$ffdir;$windowsOnly"
+    Check (-not ($out -match '^INJECTED')) 'what follows the & never runs'
 } finally {
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }

@@ -13,7 +13,7 @@ All notable changes to this project are documented here. Versions follow [Semant
 - The script uses the FFmpeg in its own folder first, and the one on PATH otherwise.
 
 ### Fixed
-- A file name containing `&` or `)` stopped the script, and the part of the name after `&` ran as a command.
+- A file name containing `&` or `)` stopped the script, and the part of the name after `&` ran as a command. This includes a name with no space, such as `clip&calc&.mp4`, which Windows passes without quotes.
 - When FFmpeg failed, an older `_discord.mp4` was reported as a success. The script now prints `FAILED`.
 - Two videos sent at the same time no longer overwrite each other's encoding log.
 - An `ffmpeg.exe` placed in the folder of a video no longer runs instead of the real one.

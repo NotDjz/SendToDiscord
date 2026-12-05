@@ -34,6 +34,7 @@ Go to **Settings > Apps > Installed apps > SendToDiscord > Uninstall**. This rem
 ## Limits
 
 - A file whose name contains `!` is skipped with "Cannot read the duration", because of how cmd expands variables. Rename the file first.
+- A file whose name contains `&` but no space is skipped too. Windows passes such a name without quotes, so the script only receives the part before the `&`. Nothing after the `&` is ever run.
 - Very long videos cannot look good in 19 MB. Below a certain bitrate the script warns you and keeps the video watchable, and the file may then go over the limit.
 
 ## Build from source

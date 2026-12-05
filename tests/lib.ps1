@@ -23,9 +23,10 @@ function Get-Duration([string]$Path) {
 # Runs the script on the given files with the given PATH (and optionally the folder it starts in and %TEMP%);
 # returns the lines it printed. nul answers its final pause.
 # ProcessStartInfo, not `cmd /c ...` from PowerShell, which re-quotes the arguments: cmd must get the exact line
-# Explorer gives it, each path in its own quotes.
+# Explorer gives it. Explorer quotes the script, but a file path only if it holds a space, so a name such as
+# clip&calc&.mp4 reaches cmd bare.
 function Invoke-SendTo([string]$Script, [string[]]$Files, [string]$PathVar, [string]$WorkDir, [string]$Temp) {
-    $line = (@($Script) + $Files | ForEach-Object { "`"$_`"" }) -join ' '
+    $line = (@("`"$Script`"") + ($Files | ForEach-Object { if ($_ -match ' ') { "`"$_`"" } else { $_ } })) -join ' '
     $psi = [Diagnostics.ProcessStartInfo]::new("$env:SystemRoot\System32\cmd.exe")
     # /s: cmd strips only the outer pair of quotes, so every path keeps its own.
     $psi.Arguments = "/d /s /c `"$line < nul`""
