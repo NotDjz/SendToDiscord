@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/index.html"
+        ],
+        "createdAt": "2026-12-06T02:08:11.215Z",
+        "reason": "finish reviewer measured equal insets above the glyph and below the hint on desktop.png and mobile.png (zone padding 20-32px); the flagged bottom edge is the 1px visually hidden file input"
+      }
+    ]
+  }
+}

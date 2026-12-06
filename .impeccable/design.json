@@ -1,35 +1,471 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T00:00:00Z",
+  "generatedAt": "2026-12-06T00:00:00Z",
   "title": "Design System: SendToDiscord",
   "extensions": {
-    "platform": "windows-desktop (Python 3.13 + tkinter + sv-ttk). Not web: snippets below are approximations of the Tk widgets for the panel only.",
+    "platform": "windows-desktop (Python 3.13 + tkinter + sv-ttk), plus a one-page web site in docs/ (tokens prefixed web-). App snippets are approximations of the Tk widgets; web snippets use the site's real values.",
     "colorMeta": {
-      "accent-dark": { "role": "primary", "displayName": "Sun Valley Sky", "canonical": "#57c8ff", "tonalRamp": ["#000d1c", "#002a44", "#004969", "#086a90", "#2b8db9", "#47b1e4", "#82d5ff", "#ddf2ff"] },
-      "accent-light": { "role": "primary", "displayName": "Sun Valley Cobalt", "canonical": "#005fb8", "tonalRamp": ["#000928", "#00215b", "#003f89", "#015fb8", "#4384d3", "#71a8ed", "#a7ccfc", "#e6effb"] },
-      "surface-dark": { "role": "neutral", "displayName": "Graphite", "canonical": "#1c1c1c", "tonalRamp": ["#111111", "#1c1c1c", "#3a3a3a", "#5c5c5c", "#7a7a7a", "#a0a0a0", "#c8c8c8", "#fafafa"] },
-      "surface-light": { "role": "neutral", "displayName": "Paper", "canonical": "#fafafa", "tonalRamp": ["#111111", "#1c1c1c", "#3a3a3a", "#5c5c5c", "#7a7a7a", "#a0a0a0", "#c8c8c8", "#fafafa"] },
-      "ink-dark": { "role": "neutral", "displayName": "Ink (dark theme)", "canonical": "#fafafa" },
-      "ink-light": { "role": "neutral", "displayName": "Ink (light theme)", "canonical": "#1c1c1c" },
-      "dim-dark": { "role": "neutral", "displayName": "Dim (dark theme)", "canonical": "#a0a0a0" },
-      "dim-light": { "role": "neutral", "displayName": "Dim (light theme)", "canonical": "#5c5c5c" },
-      "ok-dark": { "role": "status", "displayName": "OK Green (dark)", "canonical": "#6ccb5f", "tonalRamp": ["#001100", "#003000", "#105006", "#2c7322", "#47983c", "#63be56", "#97df8d", "#e2f5de"] },
-      "ok-light": { "role": "status", "displayName": "OK Green (light)", "canonical": "#0f7b0f", "tonalRamp": ["#001100", "#003100", "#005300", "#0a760b", "#469742", "#75b970", "#aad8a6", "#e7f2e6"] },
-      "warn-dark": { "role": "status", "displayName": "Amber (dark)", "canonical": "#f5b041", "tonalRamp": ["#180600", "#3c1c00", "#603800", "#855600", "#ad760d", "#d6972e", "#f6be6e", "#fcecd7"] },
-      "warn-light": { "role": "status", "displayName": "Amber (light)", "canonical": "#9d5d00", "tonalRamp": ["#190500", "#3f1900", "#653400", "#8c5100", "#b07330", "#cf9862", "#e8c19c", "#f7ede3"] },
-      "error-dark": { "role": "status", "displayName": "Failure Red (dark)", "canonical": "#ff99a4", "tonalRamp": ["#1b0306", "#42121a", "#672d35", "#8f4951", "#b86670", "#e48590", "#ffafb7", "#ffe8e9"] },
-      "error-light": { "role": "status", "displayName": "Failure Red (light)", "canonical": "#c42b1c", "tonalRamp": ["#240000", "#550000", "#820000", "#b12013", "#d74e3c", "#f57c6a", "#ffafa1", "#ffe9e4"] },
-      "brand-slate": { "role": "brand", "displayName": "Deep Slate (installer and icon only)", "canonical": "#1e212e", "tonalRamp": ["#090b12", "#212431", "#3e414e", "#5d616d", "#7f828d", "#a2a5af", "#c7c9d0", "#eeeef0"] },
-      "brand-sky": { "role": "brand", "displayName": "Installer Sky (installer and icon only)", "canonical": "#63b3ed", "tonalRamp": ["#000c1c", "#002844", "#0e4669", "#296791", "#4489bb", "#5fade6", "#96d1fe", "#e1f1fe"] }
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "Sun Valley Sky",
+        "canonical": "#57c8ff",
+        "tonalRamp": [
+          "#000d1c",
+          "#002a44",
+          "#004969",
+          "#086a90",
+          "#2b8db9",
+          "#47b1e4",
+          "#82d5ff",
+          "#ddf2ff"
+        ]
+      },
+      "accent-light": {
+        "role": "primary",
+        "displayName": "Sun Valley Cobalt",
+        "canonical": "#005fb8",
+        "tonalRamp": [
+          "#000928",
+          "#00215b",
+          "#003f89",
+          "#015fb8",
+          "#4384d3",
+          "#71a8ed",
+          "#a7ccfc",
+          "#e6effb"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#1c1c1c",
+        "tonalRamp": [
+          "#111111",
+          "#1c1c1c",
+          "#3a3a3a",
+          "#5c5c5c",
+          "#7a7a7a",
+          "#a0a0a0",
+          "#c8c8c8",
+          "#fafafa"
+        ]
+      },
+      "surface-light": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fafafa",
+        "tonalRamp": [
+          "#111111",
+          "#1c1c1c",
+          "#3a3a3a",
+          "#5c5c5c",
+          "#7a7a7a",
+          "#a0a0a0",
+          "#c8c8c8",
+          "#fafafa"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark theme)",
+        "canonical": "#fafafa"
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "Ink (light theme)",
+        "canonical": "#1c1c1c"
+      },
+      "dim-dark": {
+        "role": "neutral",
+        "displayName": "Dim (dark theme)",
+        "canonical": "#a0a0a0"
+      },
+      "dim-light": {
+        "role": "neutral",
+        "displayName": "Dim (light theme)",
+        "canonical": "#5c5c5c"
+      },
+      "ok-dark": {
+        "role": "status",
+        "displayName": "OK Green (dark)",
+        "canonical": "#6ccb5f",
+        "tonalRamp": [
+          "#001100",
+          "#003000",
+          "#105006",
+          "#2c7322",
+          "#47983c",
+          "#63be56",
+          "#97df8d",
+          "#e2f5de"
+        ]
+      },
+      "ok-light": {
+        "role": "status",
+        "displayName": "OK Green (light)",
+        "canonical": "#0f7b0f",
+        "tonalRamp": [
+          "#001100",
+          "#003100",
+          "#005300",
+          "#0a760b",
+          "#469742",
+          "#75b970",
+          "#aad8a6",
+          "#e7f2e6"
+        ]
+      },
+      "warn-dark": {
+        "role": "status",
+        "displayName": "Amber (dark)",
+        "canonical": "#f5b041",
+        "tonalRamp": [
+          "#180600",
+          "#3c1c00",
+          "#603800",
+          "#855600",
+          "#ad760d",
+          "#d6972e",
+          "#f6be6e",
+          "#fcecd7"
+        ]
+      },
+      "warn-light": {
+        "role": "status",
+        "displayName": "Amber (light)",
+        "canonical": "#9d5d00",
+        "tonalRamp": [
+          "#190500",
+          "#3f1900",
+          "#653400",
+          "#8c5100",
+          "#b07330",
+          "#cf9862",
+          "#e8c19c",
+          "#f7ede3"
+        ]
+      },
+      "error-dark": {
+        "role": "status",
+        "displayName": "Failure Red (dark)",
+        "canonical": "#ff99a4",
+        "tonalRamp": [
+          "#1b0306",
+          "#42121a",
+          "#672d35",
+          "#8f4951",
+          "#b86670",
+          "#e48590",
+          "#ffafb7",
+          "#ffe8e9"
+        ]
+      },
+      "error-light": {
+        "role": "status",
+        "displayName": "Failure Red (light)",
+        "canonical": "#c42b1c",
+        "tonalRamp": [
+          "#240000",
+          "#550000",
+          "#820000",
+          "#b12013",
+          "#d74e3c",
+          "#f57c6a",
+          "#ffafa1",
+          "#ffe9e4"
+        ]
+      },
+      "brand-slate": {
+        "role": "brand",
+        "displayName": "Deep Slate (installer and icon only)",
+        "canonical": "#1e212e",
+        "tonalRamp": [
+          "#090b12",
+          "#212431",
+          "#3e414e",
+          "#5d616d",
+          "#7f828d",
+          "#a2a5af",
+          "#c7c9d0",
+          "#eeeef0"
+        ]
+      },
+      "brand-sky": {
+        "role": "brand",
+        "displayName": "Installer Sky (installer and icon only)",
+        "canonical": "#63b3ed",
+        "tonalRamp": [
+          "#000c1c",
+          "#002844",
+          "#0e4669",
+          "#296791",
+          "#4489bb",
+          "#5fade6",
+          "#96d1fe",
+          "#e1f1fe"
+        ]
+      },
+      "web-night": {
+        "role": "neutral",
+        "displayName": "Night (web desk)",
+        "canonical": "#14161f",
+        "tonalRamp": [
+          "#07080c",
+          "#14161f",
+          "#262936",
+          "#3c404f",
+          "#585c6c",
+          "#7a7e8e",
+          "#a3a7b5",
+          "#e6e8ee"
+        ]
+      },
+      "web-surface": {
+        "role": "neutral",
+        "displayName": "Graphite (web window)",
+        "canonical": "#1c1c1c",
+        "tonalRamp": [
+          "#111111",
+          "#1c1c1c",
+          "#3a3a3a",
+          "#5c5c5c",
+          "#7a7a7a",
+          "#a0a0a0",
+          "#c8c8c8",
+          "#fafafa"
+        ]
+      },
+      "web-chrome": {
+        "role": "neutral",
+        "displayName": "Chrome (web title bar)",
+        "canonical": "#202020",
+        "tonalRamp": [
+          "#111111",
+          "#1c1c1c",
+          "#3a3a3a",
+          "#5c5c5c",
+          "#7a7a7a",
+          "#a0a0a0",
+          "#c8c8c8",
+          "#fafafa"
+        ]
+      },
+      "web-line": {
+        "role": "neutral",
+        "displayName": "Line (web separators)",
+        "canonical": "#2c2c2c",
+        "tonalRamp": [
+          "#111111",
+          "#1c1c1c",
+          "#3a3a3a",
+          "#5c5c5c",
+          "#7a7a7a",
+          "#a0a0a0",
+          "#c8c8c8",
+          "#fafafa"
+        ]
+      },
+      "web-edge": {
+        "role": "neutral",
+        "displayName": "Edge (web site-footer rule)",
+        "canonical": "#3a3a3a",
+        "tonalRamp": [
+          "#111111",
+          "#1c1c1c",
+          "#3a3a3a",
+          "#5c5c5c",
+          "#7a7a7a",
+          "#a0a0a0",
+          "#c8c8c8",
+          "#fafafa"
+        ]
+      },
+      "web-ink": {
+        "role": "neutral",
+        "displayName": "Ink (web)",
+        "canonical": "#fafafa",
+        "tonalRamp": [
+          "#111111",
+          "#1c1c1c",
+          "#3a3a3a",
+          "#5c5c5c",
+          "#7a7a7a",
+          "#a0a0a0",
+          "#c8c8c8",
+          "#fafafa"
+        ]
+      },
+      "web-soft": {
+        "role": "neutral",
+        "displayName": "Soft (web body copy, footer links)",
+        "canonical": "#c8c8c8",
+        "tonalRamp": [
+          "#111111",
+          "#1c1c1c",
+          "#3a3a3a",
+          "#5c5c5c",
+          "#7a7a7a",
+          "#a0a0a0",
+          "#c8c8c8",
+          "#fafafa"
+        ]
+      },
+      "web-dim": {
+        "role": "neutral",
+        "displayName": "Dim (web)",
+        "canonical": "#a0a0a0",
+        "tonalRamp": [
+          "#111111",
+          "#1c1c1c",
+          "#3a3a3a",
+          "#5c5c5c",
+          "#7a7a7a",
+          "#a0a0a0",
+          "#c8c8c8",
+          "#fafafa"
+        ]
+      },
+      "web-accent": {
+        "role": "primary",
+        "displayName": "Sky (web accent)",
+        "canonical": "#57c8ff",
+        "tonalRamp": [
+          "#000d1c",
+          "#002a44",
+          "#004969",
+          "#086a90",
+          "#2b8db9",
+          "#47b1e4",
+          "#82d5ff",
+          "#ddf2ff"
+        ]
+      },
+      "web-on-accent": {
+        "role": "neutral",
+        "displayName": "On Accent (web)",
+        "canonical": "#0b0c10",
+        "tonalRamp": [
+          "#07080c",
+          "#14161f",
+          "#262936",
+          "#3c404f",
+          "#585c6c",
+          "#7a7e8e",
+          "#a3a7b5",
+          "#e6e8ee"
+        ]
+      },
+      "web-ok": {
+        "role": "status",
+        "displayName": "OK Green (web)",
+        "canonical": "#6ccb5f",
+        "tonalRamp": [
+          "#001100",
+          "#003000",
+          "#105006",
+          "#2c7322",
+          "#47983c",
+          "#63be56",
+          "#97df8d",
+          "#e2f5de"
+        ]
+      },
+      "web-warn": {
+        "role": "status",
+        "displayName": "Amber (web)",
+        "canonical": "#f5b041",
+        "tonalRamp": [
+          "#180600",
+          "#3c1c00",
+          "#603800",
+          "#855600",
+          "#ad760d",
+          "#d6972e",
+          "#f6be6e",
+          "#fcecd7"
+        ]
+      }
     },
     "typographyMeta": {
-      "title": { "displayName": "Title (SunValleySubtitleFont)", "purpose": "The drop hint \"Drop videos here\" only (Hint.TLabel). Pixel-sized; rescaled by DPI at startup." },
-      "body": { "displayName": "Body (SunValleyBodyFont)", "purpose": "Everything else: radios, file names, status lines, buttons, footer." }
+      "title": {
+        "displayName": "Title (SunValleySubtitleFont)",
+        "purpose": "The drop hint \"Drop videos here\" only (Hint.TLabel). Pixel-sized; rescaled by DPI at startup."
+      },
+      "body": {
+        "displayName": "Body (SunValleyBodyFont)",
+        "purpose": "Everything else: radios, file names, status lines, buttons, footer."
+      },
+      "web-display": {
+        "displayName": "Web Display (Schibsted Grotesk 800)",
+        "purpose": "The one h1 in the drop zone. Also the measured figures (clamp(2.2rem, 5vw, 3.4rem)) and the primary button (1.08rem)."
+      },
+      "web-headline": {
+        "displayName": "Web Headline (Schibsted Grotesk 800)",
+        "purpose": "Section h2s below the window."
+      },
+      "web-lead": {
+        "displayName": "Web Lead (Hanken Grotesk)",
+        "purpose": "The one-line lede under the h1, in Soft."
+      },
+      "web-body": {
+        "displayName": "Web Body (Hanken Grotesk)",
+        "purpose": "Paragraphs, file names, button text (600)."
+      },
+      "web-label": {
+        "displayName": "Web Label (Hanken Grotesk)",
+        "purpose": "Status lines, radios, title bar, meta, captions, footers, small buttons (500)."
+      },
+      "web-mono": {
+        "displayName": "Web Mono (system monospace)",
+        "purpose": "File names in running text, in Soft. System faces, not hosted."
+      }
     },
-    "shadows": [],
-    "motion": [],
-    "dpi": { "base": "96 DPI", "rule": "Every pixel size goes through App.px(n) = round(n * winfo_fpixels('1i') / 96); negative-size SunValley fonts are rescaled once at startup." },
-    "window": { "initial": "680x520", "minimum": "560x420", "padding": "16px 20px 12px 20px" }
+    "shadows": [
+      {
+        "name": "web-window-lift",
+        "value": "0 30px 80px -20px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.3)",
+        "purpose": "Web only: the window lifting off the night desk. The only shadow on the page; the app is flat."
+      }
+    ],
+    "motion": [
+      {
+        "name": "web-ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Web only (--ease): every transition and the row settle."
+      },
+      {
+        "name": "web-settle",
+        "value": "220ms",
+        "purpose": "One animation: a new queue row rises 8px into place with a faint accent tint."
+      },
+      {
+        "name": "web-transition",
+        "value": "180-200ms",
+        "purpose": "Hover, radio ring and drag-over states. All motion off under prefers-reduced-motion."
+      }
+    ],
+    "dpi": {
+      "base": "96 DPI",
+      "rule": "Every pixel size goes through App.px(n) = round(n * winfo_fpixels('1i') / 96); negative-size SunValley fonts are rescaled once at startup."
+    },
+    "window": {
+      "initial": "680x520",
+      "minimum": "560x420",
+      "padding": "16px 20px 12px 20px"
+    },
+    "breakpoints": [
+      {
+        "name": "web-narrow",
+        "value": "760px",
+        "purpose": "Pairs stack, slider wraps, figures stack and the arrow hides."
+      }
+    ],
+    "web": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src blob:. No inline style or script.",
+      "fonts": "docs/fonts/: Schibsted Grotesk 800 and Hanken Grotesk 400-600 woff2, latin + latin-ext, font-display swap.",
+      "demo": "demo.js writes text with textContent; docs/plan.js mirrors encode.plan, kept equal by tests/test_site.py.",
+      "credits": "\"created by logblast\" and \"not affiliated with Discord\" in the window footer and the site footer."
+    }
   },
   "components": [
     {
@@ -78,36 +514,127 @@
       "description": "Brand commitment: separator, then Dim credits, always visible.",
       "html": "<footer class=\"ds-footer\">SendToDiscord · created by logblast</footer>",
       "css": ".ds-footer { border-top: 1px solid #e5e5e5; padding-top: 8px; font: 400 14px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; color: #5c5c5c; background: #fafafa; }"
+    },
+    {
+      "name": "Web Primary Button (Download for Windows)",
+      "kind": "button",
+      "refersTo": "web-button-primary",
+      "description": "Web only. The single accent action on the page, in the drop zone.",
+      "html": "<a class=\"ds-web-btn-primary\" href=\"#\">Download for Windows</a>",
+      "css": ":host { --night: #14161f; --surface: #1c1c1c; --line: #2c2c2c; --ink: #fafafa; --soft: #c8c8c8; --dim: #a0a0a0; --accent: #57c8ff; --on-accent: #0b0c10; --ok: #6ccb5f; --ease: cubic-bezier(.16,1,.3,1); } .ds-web-btn-primary { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 8px; background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent); font: 800 1.08rem 'Schibsted Grotesk', 'Segoe UI Variable Display', 'Segoe UI', sans-serif; letter-spacing: -.01em; text-decoration: none; transition: background-color .18s var(--ease), transform .18s var(--ease); } .ds-web-btn-primary:hover { background: #7dd5ff; border-color: #7dd5ff; } .ds-web-btn-primary:active { transform: translateY(1px); } .ds-web-btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }"
+    },
+    {
+      "name": "Web Secondary Button (Choose a video)",
+      "kind": "button",
+      "refersTo": "web-button-secondary",
+      "description": "Web only. Neutral outline; label for the hidden file input.",
+      "html": "<button class=\"ds-web-btn\">Choose a video</button>",
+      "css": ":host { --night: #14161f; --surface: #1c1c1c; --line: #2c2c2c; --ink: #fafafa; --soft: #c8c8c8; --dim: #a0a0a0; --accent: #57c8ff; --on-accent: #0b0c10; --ok: #6ccb5f; --ease: cubic-bezier(.16,1,.3,1); } .ds-web-btn { min-height: 48px; padding: 0 24px; border-radius: 8px; border: 1px solid #555; background: #1c1c1c; color: var(--ink); font: 600 1.0625rem 'Hanken Grotesk', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; cursor: pointer; transition: background-color .18s var(--ease), border-color .18s var(--ease); } .ds-web-btn:hover { background: #2a2a2a; border-color: #777; } .ds-web-btn:active { transform: translateY(1px); } .ds-web-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }"
+    },
+    {
+      "name": "Web Size Limit Radios",
+      "kind": "chip",
+      "refersTo": "web-status",
+      "description": "Web only. Drawn rings; the selected one is a 6px accent ring. Drives the demo.",
+      "html": "<div class=\"ds-web-limits\"><span>Size limit</span><label><input type=\"radio\" name=\"wl\" checked> 20 MB · Free</label><label><input type=\"radio\" name=\"wl\"> 50 MB · Nitro Basic</label><label><input type=\"radio\" name=\"wl\"> 500 MB · Nitro</label></div>",
+      "css": ":host { --night: #14161f; --surface: #1c1c1c; --line: #2c2c2c; --ink: #fafafa; --soft: #c8c8c8; --dim: #a0a0a0; --accent: #57c8ff; --on-accent: #0b0c10; --ok: #6ccb5f; --ease: cubic-bezier(.16,1,.3,1); } .ds-web-limits { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 16px; background: var(--surface); color: var(--soft); font: 400 .9rem 'Hanken Grotesk', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; } .ds-web-limits span { color: var(--ink); } .ds-web-limits label { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; } .ds-web-limits input { appearance: none; margin: 0; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #7a7a7a; transition: border-width .18s var(--ease), border-color .18s var(--ease); } .ds-web-limits input:checked { border: 6px solid var(--accent); } .ds-web-limits label:hover input:not(:checked) { border-color: var(--soft); } .ds-web-limits input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }"
+    },
+    {
+      "name": "Web Queue Rows",
+      "kind": "card",
+      "refersTo": "web-queue-row",
+      "description": "Web only. Signature: name over a tabular status line, control on the right, Line separator. New rows settle in over 220ms.",
+      "html": "<ol class=\"ds-web-queue\"><li class=\"ds-web-row ds-new\"><span class=\"ds-web-text\"><span>big buck bunny 2min.mp4</span><span class=\"ds-web-status ds-web-ok\">OK · 18.1 MB · was 44.4 MB</span></span><a class=\"ds-web-small\" href=\"#\">Before and after</a></li><li class=\"ds-web-row\"><span class=\"ds-web-text\"><span>Try a length</span><span class=\"ds-web-status\">A 0:30 video stays 1080p at 60 fps</span></span><input type=\"range\" min=\"5\" max=\"900\" value=\"30\"></li></ol>",
+      "css": ":host { --night: #14161f; --surface: #1c1c1c; --line: #2c2c2c; --ink: #fafafa; --soft: #c8c8c8; --dim: #a0a0a0; --accent: #57c8ff; --on-accent: #0b0c10; --ok: #6ccb5f; --ease: cubic-bezier(.16,1,.3,1); } .ds-web-queue { list-style: none; margin: 0; padding: 0 16px; background: var(--surface); color: var(--ink); font: 400 1.0625rem/1.55 'Hanken Grotesk', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; } .ds-web-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); } .ds-web-text { display: flex; flex-direction: column; min-width: 0; } .ds-web-status { color: var(--dim); font-size: .9rem; font-variant-numeric: tabular-nums; } .ds-web-ok { color: var(--ok); } .ds-web-small { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid #555; color: var(--ink); font: 500 .9rem 'Hanken Grotesk', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; text-decoration: none; white-space: nowrap; } .ds-web-small:hover { background: #2a2a2a; border-color: #777; } .ds-web-small:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; } .ds-web-row input { flex: 0 0 40%; accent-color: var(--accent); } .ds-new { animation: ds-settle .22s var(--ease); } @keyframes ds-settle { from { transform: translateY(-8px); background: rgba(87,200,255,.07); } } @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }"
+    },
+    {
+      "name": "Web Window on the Night Desk",
+      "kind": "custom",
+      "refersTo": "web-window",
+      "description": "Web only. Signature: the app window as page carrier: CSS title bar, dashed zone with glyph and the h1, window footer credits.",
+      "html": "<div class=\"ds-web-desk\"><div class=\"ds-web-win\"><div class=\"ds-web-title\">SendToDiscord</div><div class=\"ds-web-zone\"><svg viewBox=\"0 0 64 28\" width=\"64\" height=\"28\" aria-hidden=\"true\"><path d=\"M23 2v24l20-12z\" fill=\"currentColor\"/><path d=\"M4 5l8 9-8 9M60 5l-8 9 8 9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><h1>Drop a video.</h1><p>Re-encoded on your PC, beside the original.</p></div><div class=\"ds-web-foot\">SendToDiscord · created by logblast · not affiliated with Discord</div></div></div>",
+      "css": ":host { --night: #14161f; --surface: #1c1c1c; --line: #2c2c2c; --ink: #fafafa; --soft: #c8c8c8; --dim: #a0a0a0; --accent: #57c8ff; --on-accent: #0b0c10; --ok: #6ccb5f; --ease: cubic-bezier(.16,1,.3,1); } .ds-web-desk { background: var(--night); padding: 24px; } .ds-web-win { background: var(--surface); color: var(--ink); border: 1px solid #333; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 80px -20px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.3); font: 400 1.0625rem/1.55 'Hanken Grotesk', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; } .ds-web-title { height: 40px; display: flex; align-items: center; padding: 0 16px; background: #202020; color: var(--dim); font-size: .9rem; } .ds-web-zone { margin: 16px; padding: 28px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; border: 2px dashed #6b6b6b; border-radius: 10px; transition: border-color .2s var(--ease); } .ds-web-zone:hover { border-color: var(--accent); background: rgba(87,200,255,.06); } .ds-web-zone svg { color: var(--accent); width: 60px; height: auto; } .ds-web-zone h1 { margin: 14px 0 0; font: 800 2.4rem/1.02 'Schibsted Grotesk', 'Segoe UI Variable Display', 'Segoe UI', sans-serif; letter-spacing: -.02em; } .ds-web-zone p { margin: 12px 0 0; color: var(--soft); font-size: 1.25rem; } .ds-web-foot { padding: 12px 16px 14px; border-top: 1px solid var(--line); color: var(--dim); font-size: .9rem; }"
     }
   ],
   "narrative": {
     "northStar": "The Self-Teaching Drop Target",
-    "overview": "SendToDiscord is a single native Windows tool window, not a settings dialog. Its whole first screen is one dashed drop zone that explains itself (glyph, \"Drop videos here\", one dim line naming the output, one Browse button), and once the first file arrives the zone shrinks to a strip and the queue takes the room. The world is Windows' own: sv-ttk's Sun Valley theme, following the system light or dark setting (including the title bar), Segoe UI Variable through sv-ttk's named fonts, and one accent. Nothing is themed beyond what sv-ttk ships; the app's identity lives in the drawn glyph and in plain, honest status text.\n\nDensity is calm: one size-limit choice, one drop target, rows that say what happened to each file. It refuses the settings-heavy encoder dialog: no bitrate, codec or resolution controls on screen.\n\nAll values in this file are at 96 DPI (100%). The app is per-monitor DPI aware: every pixel size goes through `App.px()` (scale = `winfo_fpixels(\"1i\") / 96`), and sv-ttk's pixel-sized SunValley fonts are rescaled once at startup.",
+    "overview": "SendToDiscord is a single native Windows tool window, not a settings dialog. Its whole first screen is one dashed drop zone that explains itself (glyph, \"Drop videos here\", one dim line naming the output, one Browse button), and once the first file arrives the zone shrinks to a strip and the queue takes the room. The world is Windows' own: sv-ttk's Sun Valley theme, following the system light or dark setting (including the title bar), Segoe UI Variable through sv-ttk's named fonts, and one accent. Nothing is themed beyond what sv-ttk ships; the app's identity lives in the drawn glyph and in plain, honest status text.\n\nDensity is calm: one size-limit choice, one drop target, rows that say what happened to each file. It refuses the settings-heavy encoder dialog: no bitrate, codec or resolution controls on screen.\n\nAll values in this file are at 96 DPI (100%). The app is per-monitor DPI aware: every pixel size goes through `App.px()` (scale = `winfo_fpixels(\"1i\") / 96`), and sv-ttk's pixel-sized SunValley fonts are rescaled once at startup.\n\nWeb surface, \"The Window on the Night Desk\": the presentation site (docs/) is the app's window at life size on a night desk: a deep blue-black ground around one large window in sv-ttk dark, with a CSS-drawn title bar, a working size-limit radio row, the dashed drop zone carrying the one headline, live queue rows, and the window footer. The site is dark only by design; its tokens are the web- entries.",
     "keyCharacteristics": [
       "Native Windows 11 look via sv-ttk, light or dark from the system setting; no custom theme.",
       "One accent, on two things only: the Browse button and the drawn glyph.",
       "A drop zone that fills the window until the first file, then shrinks to 170px.",
       "Two-line queue rows: file name, then a coloured status line.",
-      "Credits \"SendToDiscord · created by logblast\" always visible in the footer."
+      "Credits \"SendToDiscord · created by logblast\" always visible in the footer.",
+      "Web: the window is the page carrier; the hero is the drop zone.",
+      "Web: accent on Download for Windows, the glyph and the selected size limit only.",
+      "Web: strict CSP, no inline style or script, fonts self-hosted, nothing fetched elsewhere.",
+      "Web: measured figures in tabular numerals.",
+      "Web: \"created by logblast\" and \"not affiliated with Discord\" in the window footer and the site footer."
     ],
     "rules": [
-      { "name": "The One Accent Rule", "body": "The accent marks the single primary action (Browse) and the glyph. A second accent-filled button on the same screen is a defect; secondary actions (\"Show in folder\") use the plain TButton.", "section": "colors" },
-      { "name": "The Per-Theme Pair Rule", "body": "Every app-defined colour exists as a dark and a light value in the `COLORS` dict, chosen against that theme's sv-ttk surface and checked at 4.5:1 or better. Never add a colour for one theme only.", "section": "colors" },
-      { "name": "The Named Font Rule", "body": "Text uses sv-ttk's named fonts (SunValley*Font), never a literal family and size, so the startup DPI rescale reaches it.", "section": "typography" },
-      { "name": "The DPI Rule", "body": "Every pixel value in the app goes through `App.px()`. A literal pixel count passed straight to Tk is a defect.", "section": "layout" }
+      {
+        "name": "The One Accent Rule",
+        "body": "The accent marks the single primary action (Browse) and the glyph. A second accent-filled button on the same screen is a defect; secondary actions (\"Show in folder\") use the plain TButton.",
+        "section": "colors"
+      },
+      {
+        "name": "The Per-Theme Pair Rule",
+        "body": "Every app-defined colour exists as a dark and a light value in the `COLORS` dict, chosen against that theme's sv-ttk surface and checked at 4.5:1 or better. Never add a colour for one theme only. (App only; the web page is dark only, see below.)",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Accents Rule (web)",
+        "body": "On the page, the accent fills only the primary action (Download for Windows), the glyph and the selected size limit, plus the system affordances that follow from them (focus ring, selection, drag-over). The before/after arrow is Dim; site-footer links are Soft with an underline; secondary buttons are outlined in neutral grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Named Font Rule",
+        "body": "Text uses sv-ttk's named fonts (SunValley*Font), never a literal family and size, so the startup DPI rescale reaches it. (App only.)",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figures Rule (web)",
+        "body": "Measured figures (sizes, durations, percentages in status lines) are set with `font-variant-numeric: tabular-nums`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Self-Hosted Rule (web)",
+        "body": "Every web font is a woff2 in `docs/fonts/`, split latin / latin-ext by `unicode-range`, `font-display: swap`. No font CDN: the CSP's `font-src 'self'` forbids it.",
+        "section": "typography"
+      },
+      {
+        "name": "The DPI Rule",
+        "body": "Every pixel value in the app goes through `App.px()`. A literal pixel count passed straight to Tk is a defect. (App only.)",
+        "section": "layout"
+      },
+      {
+        "name": "The One Settle Rule (web)",
+        "body": "Motion is one settle animation (220ms, `--ease` = cubic-bezier(.16, 1, .3, 1)) on a new queue row, and 180-200ms transitions on hover, radio and drag-over states. All animation and transition is disabled under `prefers-reduced-motion: reduce`.",
+        "section": "components"
+      }
     ],
     "dos": [
       "**Do** take colours from sv-ttk or the per-theme `COLORS` dict, in both a dark and a light value, each at least 4.5:1 on its surface.",
       "**Do** route every pixel size through `App.px()` and every font through an sv-ttk named font.",
       "**Do** keep the accent on the single primary action and the glyph.",
       "**Do** write status lines as \"Outcome · detail\" with the middle dot separator, in sentence case.",
-      "**Do** keep the credits \"SendToDiscord · created by logblast\" visible in the window footer (brand commitment)."
+      "**Do** keep the credits \"SendToDiscord · created by logblast\" visible in the window footer (brand commitment).",
+      "**Do** take every web colour, size and easing from the `:root` custom properties in `docs/style.css` (the `web-` tokens).",
+      "**Do** keep the accent on Download for Windows, the glyph and the selected size limit; Dim for the before/after arrow, Soft underlined for site-footer links.",
+      "**Do** keep all CSS in `style.css` and all JS in modules under `docs/`, fonts and images self-hosted, so the CSP (`default-src 'none'`, `'self'` only) holds.",
+      "**Do** write demo text with `textContent`, and change `docs/plan.js` only together with `encode.plan` so `tests/test_site.py` stays green.",
+      "**Do** set measured figures in tabular numerals.",
+      "**Do** keep \"created by logblast\" and \"not affiliated with Discord\" in both the window footer and the site footer (brand commitment).",
+      "**Do** keep motion to the one row settle and short state transitions, all off under `prefers-reduced-motion`."
     ],
     "donts": [
       "**Don't** use Discord's logo, wordmark, \"blurple\" or any Discord brand asset; SendToDiscord is not affiliated with Discord (brand commitment). Discord's name appears only in plain text.",
       "**Don't** add encoder settings (bitrate, codec, resolution) to the window; the size limit is the only choice.",
       "**Don't** theme controls beyond sv-ttk or paint panels in a colour different from the window background.",
-      "**Don't** use the installer's slate and sky inside the app window; the window follows the system theme."
+      "**Don't** use the installer's slate and sky inside the app window; the window follows the system theme.",
+      "**Don't** add inline `style` attributes, inline `<script>`, or any third-party request (font CDN, analytics, embeds).",
+      "**Don't** draw fake caption buttons (minimise, maximise, close) on the CSS title bar; nothing on the window pretends to work.",
+      "**Don't** add a second accent-filled button to the page."
     ]
   }
 }

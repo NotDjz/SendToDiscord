@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SendToDiscord: drop a video, get a copy that fits Discord</title>
+  <meta name="description" content="A free Windows app that re-encodes a video to fit Discord's upload limit, at the best quality that size allows. On your PC, nothing uploaded.">
+  <meta property="og:title" content="SendToDiscord: drop a video, get a copy that fits Discord">
+  <meta property="og:description" content="Free Windows app. Re-encodes a video to fit Discord's upload limit, at the best quality that size allows.">
+  <meta property="og:image" content="https://notdjz.github.io/SendToDiscord/img/og.png">
+  <meta property="og:url" content="https://notdjz.github.io/SendToDiscord/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="demo.js"></script>
+</head>
+<body>
+<main>
+  <section class="win" id="win" aria-labelledby="headline">
+    <header class="titlebar">
+      <img src="img/icon.png" alt="" width="16" height="16">
+      <span>SendToDiscord</span>
+    </header>
+
+    <div class="pane">
+      <fieldset class="limits">
+        <legend>Size limit</legend>
+        <label><input type="radio" name="limit" value="19" checked> 20 MB · Free</label>
+        <label><input type="radio" name="limit" value="48"> 50 MB · Nitro Basic</label>
+        <label><input type="radio" name="limit" value="480"> 500 MB · Nitro</label>
+      </fieldset>
+
+      <div class="zone" id="zone">
+        <svg class="glyph" viewBox="0 0 64 28" width="64" height="28" aria-hidden="true">
+          <path d="M23 2v24l20-12z" fill="currentColor"/>
+          <path d="M4 5l8 9-8 9M60 5l-8 9 8 9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1 id="headline"><span>Drop a video.</span> <span>Get a copy that fits Discord.</span></h1>
+        <p class="lede">Re-encoded on your PC, beside the original, at the best quality the limit allows.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/NotDjz/SendToDiscord/releases/latest">Download for Windows</a>
+          <label class="btn" for="pick">Choose a video</label>
+          <input class="pick" id="pick" type="file" accept="video/*" multiple>
+        </div>
+        <p class="meta">Windows 10 and 11 · Free and open source · FFmpeg included</p>
+        <p class="hint" id="hint">Drop a video here to see what the app would make of it. It stays in your browser.</p>
+      </div>
+
+      <ol class="queue" id="queue" aria-live="polite">
+        <li class="row">
+          <span class="text">
+            <span class="name">big buck bunny 2min.mp4</span>
+            <span class="status ok">OK · 18.1 MB · was 44.4 MB</span>
+          </span>
+          <a class="btn small" href="#proof">Before and after</a>
+        </li>
+        <li class="row try">
+          <span class="text">
+            <label class="name" for="length">Try a length</label>
+            <output class="status" id="tried" for="length">A 0:30 video stays 1080p at 60 fps</output>
+          </span>
+          <input class="length" id="length" type="range" min="5" max="900" step="5" value="30" aria-describedby="tried">
+        </li>
+      </ol>
+    </div>
+
+    <footer class="winfoot">SendToDiscord · created by logblast · not affiliated with Discord</footer>
+  </section>
+
+  <section class="proof" id="proof" aria-labelledby="proof-title">
+    <h2 id="proof-title">The same moment, before and after</h2>
+    <p class="numbers">
+      <span><b>44.4 MB</b> 1080p · 60 fps</span>
+      <span class="arrow" aria-hidden="true">→</span>
+      <span><b>18.1 MB</b> 720p · 30 fps</span>
+    </p>
+    <p>A 2:04 extract of <cite>Big Buck Bunny</cite>, compressed by SendToDiscord for the free 20 MB limit. The length is unchanged, and the picture steps down only as far as two minutes require. It took 2 min 9 s on a desktop PC.</p>
+    <div class="frames">
+      <figure>
+        <img src="img/detail-before.jpg" alt="The original frame: the rabbit's head and a cloud, sharp, 1080p." width="640" height="360" loading="lazy">
+        <figcaption>Original · 1080p</figcaption>
+      </figure>
+      <figure>
+        <img src="img/detail-after.jpg" alt="The same frame after compression: slightly softer, same detail visible." width="640" height="360" loading="lazy">
+        <figcaption>SendToDiscord · 720p, enlarged to the same scale</figcaption>
+      </figure>
+    </div>
+    <p class="credit"><cite>Big Buck Bunny</cite> © 2008 Blender Foundation, peach.blender.org, licensed CC BY 3.0. Frames cropped at 1:1.</p>
+  </section>
+
+  <section class="ways" aria-labelledby="ways-title">
+    <h2 id="ways-title">Three ways in</h2>
+    <ul class="lines">
+      <li><span class="name">Drop</span><span class="status">Open SendToDiscord from the Start menu and drop videos on its window.</span></li>
+      <li><span class="name">Send to</span><span class="status">Right-click videos in Explorer, then Send to › SendToDiscord.</span></li>
+      <li><span class="name">Browse</span><span class="status">Pick videos with the window's Browse button.</span></li>
+    </ul>
+    <p>Each one becomes <code>name_discord.mp4</code> beside the original, which is never touched. Cancel any video in the queue. The limit you pick is remembered.</p>
+    <div class="shots">
+      <figure><img src="img/app-dark.png" alt="The SendToDiscord window in dark mode, one video done and one being encoded." width="680" height="502" loading="lazy"><figcaption>Dark</figcaption></figure>
+      <figure><img src="img/app-light.png" alt="The same window in light mode." width="680" height="502" loading="lazy"><figcaption>Light, as Windows is set</figcaption></figure>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <p><a href="https://github.com/NotDjz/SendToDiscord">Source on GitHub</a> · <a href="https://github.com/NotDjz/SendToDiscord/blob/main/LICENSE">MIT License</a> · Bundles FFmpeg (GPL v3)</p>
+  <p>Created by logblast. SendToDiscord is not affiliated with Discord.</p>
+</footer>
+</body>
+</html>
