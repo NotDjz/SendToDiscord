@@ -2,7 +2,7 @@
 
 Drop a video on SendToDiscord and get a copy that fits Discord's upload limit.
 
-Created by **logblast**.
+Created by **logblast**. Website, with a demo you can try in your browser: https://notdjz.github.io/SendToDiscord/
 
 Each video is re-encoded beside the original as `name_discord.mp4`, just under the size limit you pick: 20 MB for free accounts, 50 MB for Nitro Basic or 500 MB for Nitro. Resolution and frame rate drop only as far as the video's length requires. A short clip stays 1080p at 60 fps, and a long one goes down to 720p, 480p or 360p instead of becoming a blur of pixels. The encode runs in two passes, so the file lands just under the limit. Everything happens on your PC, with no upload anywhere.
 
